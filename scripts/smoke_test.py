@@ -1,3 +1,8 @@
+# >> WRITTEN BY OUR TEAM (not in the original repo).
+# >> A "smoke test" = a quick check that nothing is on fire before real work:
+# >> libraries import, the 3 player CSVs load with the expected columns and
+# >> no missing values, no duplicate players, and appearances.csv is present.
+# >> GitHub runs it on every push (.github/workflows/smoke-test.yml).
 """Environment smoke test for Project B (no training).
 
 Checks that every library imports and that the shipped data files load with the
