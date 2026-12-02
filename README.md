@@ -86,7 +86,7 @@ football-player-value-ml/
 git clone https://github.com/aaaah969/football-player-value-ml.git
 cd football-player-value-ml
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt   # exact tested versions
 .\.venv\Scripts\python.exe scripts\smoke_test.py
 ```
 On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.

@@ -23,6 +23,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `.github/workflows/smoke-test.yml` (new) | CI: installs requirements and runs `scripts/smoke_test.py` on every push/PR | Proof the environment installs on a clean machine (B9) | _…_ |
 | 2026-12-02 | `.gitattributes` | Normalise line endings | Avoid CRLF/LF noise in diffs | _…_ |
 | 2026-12-02 | `LICENSE` | Added a modifications copyright line; original notice kept | MIT requires keeping the original notice | _…_ |
+| 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): scikit-learn 1.9.1, shap 0.51.0, streamlit 1.68.0, pandas 3.1.2 … | B9 environment file; smoke test passes locally including `appearances.csv` | _setup (AI-assisted), reviewed by …_ |
 | | | | | |
 
 ## Notes to resolve
@@ -32,3 +33,4 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | Date | What | Why |
 |---|---|---|
 | 2026-12-02 | `.venv` with Python 3.11 | Isolated, reproducible environment |
+| 2026-12-02 | Installed `requirements.txt` into `.venv` (`pip check`: no broken requirements) | Local runs, notebooks and app |
