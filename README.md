@@ -1,108 +1,136 @@
-# Football Player Market Value Prediction
+<div align="center">
 
-Machine learning project for **CSE570: Machine Learning with Python** (LPU).
+# 💶 Football Player Value ML
 
-## Problem Statement
-Football clubs spend large sums on transfers, so an accurate estimate of a
-player's market value helps them avoid overpaying. This project builds a
-regression model to predict a player's market value (in EUR) from profile
-attributes (age, position, height, foot, league) and on-pitch performance
-(goals, assists, minutes, cards), and identifies which factors drive value most.
+**Explainable prediction of football players' market values: a leak-free scikit-learn pipeline, honest prediction ranges, SHAP explanations and a Streamlit app.**
 
-## Dataset
-- **Source:** Football Data from Transfermarkt (David Cariboo), Kaggle:
-  https://www.kaggle.com/datasets/davidcariboo/player-scores
-- **Licence:** CC0: Public Domain
-- **Tables used:** players.csv (profiles and market value), appearances.csv
-  (one row per player per game)
-- **Size:** about 50,000 players and about 1.89 million appearance records
-- **Data currency:** the dataset is current to July 2026 (updates are paused),
-  so market values reflect mid-2026.
-- **Note:** appearances.csv (about 198 MB) is not stored in this repo. Download
-  it from the Kaggle link above and place it in the data/ folder.
+[![Smoke test](https://github.com/aaaah969/football-player-value-ml/actions/workflows/smoke-test.yml/badge.svg)](https://github.com/aaaah969/football-player-value-ml/actions/workflows/smoke-test.yml)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-pipeline-F7931E?logo=scikitlearn&logoColor=white)
+![SHAP](https://img.shields.io/badge/XAI-SHAP-blueviolet)
+![Streamlit](https://img.shields.io/badge/App-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Data](https://img.shields.io/badge/Data-CC0-lightgrey)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-## Approach
-1. Data cleaning and visualization
-2. EDA and statistical analysis
-3. Feature engineering and preprocessing pipeline (scaling and one-hot encoding fitted on training data only)
-4. Model development: baseline, Linear Regression, Ridge, Lasso, Random Forest and Gradient Boosting, each tested with profile features only and with profile plus last-12-month performance features
-5. Hyperparameter tuning of Gradient Boosting (grid search and randomized search with cross-validation)
-6. Evaluation on a held-out test set and saving the final model
-7. Flask web app to browse players and compare the model's estimate with their Transfermarkt value
+*Machine Learning course project · end-to-end, explainable, deployable*
 
-## Results
+</div>
 
-All results are measured on 3,681 unseen players (20% test split, `random_state=42`). The target is modelled as log(1 + market value), and errors are also reported in euros after converting back.
+---
 
-**Final model: tuned Gradient Boosting**
+## 📌 Overview
 
-| Metric | Default Gradient Boosting | Tuned Gradient Boosting |
+Clubs spend billions on transfers, and scouts need a quick, **explainable** estimate of what a player is worth. This project predicts a player's Transfermarkt market value from his profile (age, position, league, contract, international caps) and his last 12 months on the pitch (minutes, goals, assists, cards).
+
+| | |
+|---|---|
+| **Task** | Supervised regression |
+| **Target** | `log1p(market_value_in_eur)`, reported back in euros |
+| **Users** | Scouts and club analysts looking for over- and under-priced players |
+| **Success criteria** | R² (log) ≥ 0.70 · median absolute % error ≤ 40% · 80% interval coverage within 77–83% *(to be confirmed by the team)* |
+
+> 🚧 **Status: in development (10-day sprint, started 2 Dec 2026).** Results are added as they are produced. The test set is evaluated **once**, at the end.
+
+## ✨ Features
+
+| | Feature | Status |
 |---|---|---|
-| R² (log value) | 0.684 | **0.736** |
-| RMSE (log value) | 0.898 | **0.820** |
-| MAE (log value) | 0.696 | **0.624** |
-| MAE (EUR) | 1,713,087 | **1,417,827** |
+| 🧹 | Data audit: duplicates, missing values, invalid values, outliers (IQR / Z-score) | ⬜ planned |
+| 📊 | EDA: univariate, bivariate, VIF, written insights | ⬜ planned |
+| 🔧 | Reproducible `src/` pipeline; all preprocessing fitted on training folds only | ⬜ planned |
+| 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned | ⬜ planned |
+| 📏 | P10–P90 prediction ranges with a measured coverage check | ⬜ planned |
+| 🔍 | SHAP: global importance, local waterfalls, bias by league | ⬜ planned |
+| 🖥️ | Streamlit app with input validation, deployed free | ⬜ planned |
+| 🧪 | Environment smoke test + CI on every push | ✅ done |
 
-Best settings found by randomized search (3-fold CV, R² 0.730): 500 trees, max depth 6, learning rate 0.05, subsample 0.8.
+## 🏗️ Pipeline
 
-**Model comparison (test set)**
+```mermaid
+flowchart LR
+    A[Transfermarkt tables<br/>players · appearances ·<br/>valuations · clubs · games] --> B[Audit &<br/>cleaning]
+    B --> C[Feature engineering<br/>12-month performance,<br/>contract, minutes share]
+    C --> D{Split once}
+    D -->|train| E[CV model selection<br/>Ridge · RF · HistGB]
+    E --> F[Tuned model +<br/>P10/P90 models]
+    F --> G[SHAP<br/>explanations]
+    D -->|test, used once| H[Final evaluation]
+    F --> H
+    F --> I[Streamlit app]
+    G --> I
+```
 
-| Model | R² profile only | R² profile + performance | MAE (EUR), with performance |
-|---|---|---|---|
-| Baseline (median) | -0.016 | -0.016 | 2,786,903 |
-| Linear Regression | 0.530 | 0.653 | 1,962,993 |
-| Ridge | 0.530 | 0.653 | 1,963,025 |
-| Lasso | 0.525 | 0.648 | 1,970,852 |
-| Random Forest | 0.588 | 0.696 | 1,630,743 |
-| Gradient Boosting | 0.623 | 0.719 | 1,646,288 |
-| Tuned Gradient Boosting | - | 0.736 | 1,417,827 |
-
-**Findings**
-
-- Adding last-12-month performance features improved every model.
-- Tree-based models beat the linear models.
-- Tuning raised R² from 0.684 to 0.736 and cut the mean error by about 300,000 EUR.
-- The error grows with player value. Median percentage error by value band:
-
-| Actual value | Median % error | Players |
-|---|---|---|
-| 10K to 200K | 81% | 831 |
-| 200K to 400K | 36% | 666 |
-| 400K to 900K | 38% | 730 |
-| 900K to 3M | 47% | 808 |
-| 3M and above | 47% | 646 |
-
-- On the log scale the typical error is about 0.62, which means estimates are usually off by a factor of about 1.9, so the app shows a range instead of one exact figure.
-
-![Predicted vs actual](images/pred_vs_actual.png)
-![Residuals vs predicted](images/residuals.png)
-
-## Limitations
-
-- The data is a snapshot from mid-2026, so transfers and value changes after that date are not included.
-- Market values are Transfermarkt estimates, not transfer fees.
-- Roughly 55% of players have no appearances in the 12-month window, because the dataset covers only some leagues.
-- Club identity, injuries and transfer history are not used.
-
-## Run the web app
+## 📁 Repository structure
 
 ```
-pip install -r requirements.txt
-python app.py
+football-player-value-ml/
+├── notebooks/              # original analysis notebooks 01–08
+├── data/                   # players*.csv (small) · large tables are git-ignored
+├── models/                 # feature_schema.json (+ legacy model, see note)
+├── scripts/smoke_test.py   # environment + data check (no training)
+├── docs/
+│   ├── PROJECT_PLAN.md     # team plan, 10-day schedule, viva prep
+│   └── ORIGINAL_README.md  # README of the project we built on
+├── report/REPORT.md        # course report (in progress)
+├── images/                 # figures
+├── templates/, static/     # legacy Flask assets (being replaced by Streamlit)
+├── WHAT_WE_CHANGED.md      # every change we made vs the original
+└── requirements.txt
 ```
-Then open http://127.0.0.1:5000 and filter players by league, nation or position. The app reads `data/players_features.csv` and `models/best_model.joblib`.
 
-## Project structure
+> **Note on `models/best_model.joblib`:** this model was trained by the original author with scikit-learn 1.9.1. We do not load it. Pickle files can execute code, and version mismatches break loading, so we retrain with our own pinned environment.
 
+## 🚀 Quick start
+
+```powershell
+git clone https://github.com/aaaah969/football-player-value-ml.git
+cd football-player-value-ml
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts\smoke_test.py
 ```
-data/           players_features.csv (appearances.csv is not stored, see above)
-images/         plots
-models/         best_model.joblib, feature_schema.json
-notebooks/      01 data loading, 02 cleaning, 03 EDA, 04 modeling,
-                05 feature engineering, 06 modeling with performance,
-                07 tuning, 08 evaluation
-reports/        report files
-app.py          Flask app
-templates/      HTML
-static/         CSS and JavaScript
-``
+On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
+If pip fails with `CERTIFICATE_VERIFY_FAILED`, add `--use-feature=truststore`.
+
+### Get the large tables (not committed)
+`appearances.csv`, `player_valuations.csv`, `clubs.csv` and `games.csv` come from the dataset author's public mirror. Put them in `data/`:
+```bash
+for f in appearances player_valuations clubs games; do
+  curl -sSL -o data/$f.csv.gz "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/$f.csv.gz" && gunzip -f data/$f.csv.gz
+done
+```
+Alternatively, download them from [Kaggle](https://www.kaggle.com/datasets/davidcariboo/player-scores) (free account required).
+
+## 📊 Data
+
+| | |
+|---|---|
+| Source | [Football Data from Transfermarkt](https://www.kaggle.com/datasets/davidcariboo/player-scores) by David Cariboo · pipeline: [dcaribou/transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) |
+| License | CC0 1.0 (public domain); underlying values © Transfermarkt, used for education |
+| Size | ≈18,400 active players after cleaning · 1,894,350 appearance rows |
+| Reference date | 2026-06-12: age, contract length and the 12-month window are computed at this date |
+| Caveats | Values are crowd-sourced *estimates*, not transfer fees; appearance coverage is limited to some leagues |
+
+## 📈 Results
+
+_To be added during the sprint:_ model comparison (default vs tuned), final test metrics, interval coverage, SHAP plots and app screenshots. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
+
+## 👥 Team
+
+| Member | Role |
+|---|---|
+| _Name_ | Data & cleaning |
+| _Name_ | EDA |
+| _Name_ | Modelling |
+| _Name_ | XAI & app |
+| _Name_ | Report, QA & presentation |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
+
+## 🙏 Credits
+
+This project builds on **[football-player-market-value-prediction](https://github.com/Anubhav1989/football-player-market-value-prediction)** by Anubhav (© 2026, MIT License). We kept its cleaning logic, feature ideas and model comparison. Every change we made is listed in [**WHAT_WE_CHANGED.md**](WHAT_WE_CHANGED.md), and the original README is preserved in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). The original copyright notice is retained as the license requires. Data is CC0 and is credited above.
