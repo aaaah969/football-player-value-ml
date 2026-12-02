@@ -17,6 +17,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
 | 2026-12-02 | `.gitignore` | Added `data/raw_download/`, `data/player_valuations.csv`, `data/clubs.csv`, `data/games.csv` | Keep large downloaded data (≈255 MB unpacked) out of git; re-download steps go in the README | _…_ |
 | 2026-12-02 | git remotes | Team repo `aaaah969/football-player-value-ml` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| 2026-12-02 | `docs/PROJECT_PLAN.md` (new) | Team plan for both projects: repo choice, gap analysis, 10-day schedule, viva questions | Shared roadmap; one source of truth for the team | _…_ |
 | | | | | |
 
 ## Notes to resolve
