@@ -219,3 +219,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/appearances.csv
+# Downloaded raw tables (re-download, see report section 2)
+data/raw_download/

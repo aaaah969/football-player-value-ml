@@ -1,0 +1,28 @@
+# What we changed – Project B (Machine Learning)
+
+Base project: [Anubhav1989/football-player-market-value-prediction](https://github.com/Anubhav1989/football-player-market-value-prediction) (MIT), cloned at commit `2d600bb` (2026-11-13).
+
+**Rule:** every edit to this repo gets one row, added in the same commit as the edit. Newest at the bottom.
+- **Who:** the team member responsible.
+- **Why:** the reason, i.e. the requirement it serves (B1–B9) or the problem it fixes.
+- This log feeds section 11 of `report/REPORT.md` and answers the viva question "What did YOU change?"
+
+| Date | File | Change | Why | Who |
+|---|---|---|---|---|
+| 2026-12-02 | `requirements.txt` → `requirements-original-freeze.txt` | Kept the original 100-package pip freeze as a backup | Preserve the original for reference | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `requirements.txt` (new) | Short, readable dependency list incl. shap, streamlit, statsmodels (to be pinned after first install) | Original freeze lacked shap/flask and included Jupyter internals (B9 environment file) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `scripts/smoke_test.py` (new) | Checks library imports, data files and expected columns; does not load the downloaded pickle | Verify environment safely; `best_model.joblib` came from the internet and was saved with sklearn 1.9.1 | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `data/raw_download/` (new, not committed) | appearances, player_valuations, clubs, games (`.csv.gz`) from the dataset author's public mirror (transfermarkt-datasets, snapshot 2026-09-05) | `appearances.csv` is needed by notebook 05 and is not in the repo; the other tables are for new features (B4) | _…_ |
+| 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | B9 written workflow / report | _…_ |
+| 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
+| 2026-12-02 | `.gitignore` | Added `data/raw_download/` | Keep large downloaded data out of git | _…_ |
+| 2026-12-02 | git remotes | Team repo `aaaah969/football-player-value-ml` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| | | | | |
+
+## Notes to resolve
+- The repo's `players.csv` comes from the Kaggle snapshot (current to July 2026); the downloaded tables are a 2026-09-05 snapshot. Our features use only dates ≤ 2026-06-12, so the later rows are filtered out, but this must be stated in the report (section 2).
+
+## Environment changes outside the repo (not committed)
+| Date | What | Why |
+|---|---|---|
+| 2026-12-02 | `.venv` with Python 3.11 | Isolated, reproducible environment |
