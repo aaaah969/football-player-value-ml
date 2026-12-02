@@ -221,3 +221,6 @@ __marimo__/
 data/appearances.csv
 # Downloaded raw tables (re-download, see report section 2)
 data/raw_download/
+data/player_valuations.csv
+data/clubs.csv
+data/games.csv

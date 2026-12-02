@@ -15,7 +15,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `data/raw_download/` (new, not committed) | appearances, player_valuations, clubs, games (`.csv.gz`) from the dataset author's public mirror (transfermarkt-datasets, snapshot 2026-09-05) | `appearances.csv` is needed by notebook 05 and is not in the repo; the other tables are for new features (B4) | _…_ |
 | 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | B9 written workflow / report | _…_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
-| 2026-12-02 | `.gitignore` | Added `data/raw_download/` | Keep large downloaded data out of git | _…_ |
+| 2026-12-02 | `.gitignore` | Added `data/raw_download/`, `data/player_valuations.csv`, `data/clubs.csv`, `data/games.csv` | Keep large downloaded data (≈255 MB unpacked) out of git; re-download steps go in the README | _…_ |
 | 2026-12-02 | git remotes | Team repo `aaaah969/football-player-value-ml` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
 | | | | | |
 
