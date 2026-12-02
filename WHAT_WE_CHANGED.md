@@ -16,7 +16,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `report/REPORT.md` (new) | Report skeleton with all required sections | B9 written workflow / report | _…_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md` (new) | This log | Track our own contributions | _…_ |
 | 2026-12-02 | `.gitignore` | Added `data/raw_download/`, `data/player_valuations.csv`, `data/clubs.csv`, `data/games.csv` | Keep large downloaded data (≈255 MB unpacked) out of git; re-download steps go in the README | _…_ |
-| 2026-12-02 | git remotes | Team repo `aaaah969/football-player-value-ml` (private) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
+| 2026-12-02 | git remotes | Team repo `aaaah969/football-player-value-ml` (public) is `origin`; original repo kept as `upstream` | Our own versioned copy, with original history and credit preserved | _…_ |
 | 2026-12-02 | `docs/PROJECT_PLAN.md` (new) | Team plan for both projects: repo choice, gap analysis, 10-day schedule, viva questions | Shared roadmap; one source of truth for the team | _…_ |
 | 2026-12-02 | `README.md` (rewritten); original moved to `docs/ORIGINAL_README.md` | New README: overview, success criteria, feature status, pipeline diagram, structure, quick start, data download, credits | B9: organised submission with provenance; original kept for credit (its "run app.py" instructions referred to a missing file) | _…_ |
 | 2026-12-02 | `CONTRIBUTING.md`, `.github/` templates (PR, task, bug) | Team workflow: branches, Conventional Commits, PR review, change-log and test-set rules | Organised teamwork; every change traceable for the viva | _…_ |
@@ -24,6 +24,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `.gitattributes` | Normalise line endings | Avoid CRLF/LF noise in diffs | _…_ |
 | 2026-12-02 | `LICENSE` | Added a modifications copyright line; original notice kept | MIT requires keeping the original notice | _…_ |
 | 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): scikit-learn 1.9.1, shap 0.51.0, streamlit 1.68.0, pandas 3.1.2 … | B9 environment file; smoke test passes locally including `appearances.csv` | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-02 | `WHAT_WE_CHANGED.md`, `docs/PROJECT_PLAN.md` | Repo visibility corrected from "private" to "public" | Team decided to keep the repos public; docs must match GitHub | _…_ |
 | | | | | |
 
 ## Notes to resolve
