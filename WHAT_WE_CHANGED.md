@@ -26,6 +26,7 @@ Base project: [Anubhav1989/football-player-market-value-prediction](https://gith
 | 2026-12-02 | `requirements-lock.txt` (new) | Exact versions from a working local install (`pip freeze`): scikit-learn 1.9.1, shap 0.51.0, streamlit 1.68.0, pandas 3.1.2 … | B9 environment file; smoke test passes locally including `appearances.csv` | _setup (AI-assisted), reviewed by …_ |
 | 2026-12-02 | `WHAT_WE_CHANGED.md`, `docs/PROJECT_PLAN.md` | Repo visibility corrected from "private" to "public" | Team decided to keep the repos public; docs must match GitHub | _…_ |
 | 2026-12-02 | `notebooks/*.ipynb` (8), `scripts/smoke_test.py`, `templates/index.html` | Added explanation comments (`# >>` lines) to the first cell header and key cells of each notebook; outputs kept. No code changed | Every team member can explain any notebook in the viva; marks leakage and test-set reuse we will fix (B-M1 to B-M6) | _setup (AI-assisted), reviewed by …_ |
+| 2026-12-03 | `docs/BASELINE_RUN.md` (new) | Day 1 run of original notebooks 01–08: every published number reproduces (tuned R² 0.736, MAE €1,417,827); test-set reuse and unused `red` column noted; team checklist | "Before" numbers for the report; proves we can retrain instead of loading the downloaded pickle | _…_ |
 | | | | | |
 
 ## Notes to resolve
