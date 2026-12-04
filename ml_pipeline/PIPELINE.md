@@ -9,10 +9,10 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 | 2 | EDA | done | `notebooks/task1_data_cleaning_eda.ipynb` §03 + figures below. Target skew 8.1 → log1p (skew 0.41); league, contract length, caps, position, age (inverted U) drive value |
 | 3 | Define the prediction problem | done | contract below |
 | 4 | Data cleaning | done (Task 1 §02) | 8 impossible heights → NaN; caps NaN → 0 + flag; league NaN → UNKNOWN + flag; leak column dropped; 0 duplicates |
-| 5 | Data engineering | todo | last-12-month appearance aggregates, one row per player |
-| 6 | Split | todo | `guard.split`, 80/20 train/test, CV on train (no separate val) |
-| 7 | Feature engineering | todo | |
-| 8 | Preprocessing | todo | |
+| 5 | Data engineering | done | `notebooks/task2_features_preprocessing.ipynb` §01: appearances aggregated over 2025-06-12..2026-06-12 (155,663 rows, 8,915 players), one row per player (unique checked) |
+| 6 | Split | done | `guard.split` seed 42: 14,723 train / 3,681 test, 0 overlap, test fingerprint frozen; 5-fold CV on train replaces a val set |
+| 7 | Feature engineering | done | 26 features (16 numeric incl. age_sq, contract, per-90, minutes share; 5 flags; 5 categorical); none uses the target |
+| 8 | Preprocessing | done | ColumnTransformer learned on train only: median impute + StandardScaler; one-hot (countries with < 50 train rows grouped: 173 → 56 cols) → 133 columns, 0 NaN; saved `models/task2_preprocessor.joblib` |
 | 9–12 | Baseline, training, tuning, evaluation | todo | |
 | 13–14 | Error analysis, final test | todo | |
 | 15 | Deployment | todo (Streamlit app, later) | |
@@ -27,11 +27,21 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 - **Metric:** primary R² on log value (5-fold CV on train); supporting MAE and RMSE on log value, MAE in €, median absolute % error. Success: R²(log) ≥ 0.70, median abs % error ≤ 40%, and must beat a median dummy baseline.
 - **Constraints:** laptop, free tools (scikit-learn), explainable (SHAP later), test set used once.
 
+## Model rationale (Gate B)
+Model rationale:
+- traits: regression, 14,723 train rows (medium), log target skew 0.41, no datetime index, no groups, one high-cardinality categorical (country, 173 levels)
+- baseline: median dummy regressor + Ridge (L2 linear regression) as the simple model
+- candidates: Ridge; RandomForestRegressor (bagging); HistGradientBoostingRegressor (boosting) – three different families, as the course asks
+- ruled out: neural nets (tabular, too few rows to beat boosting); k-NN and SVM (133 one-hot columns, slow, weak on tabular); target encoding for country (one-hot with rare-level grouping is enough at 56 columns and cannot leak the target)
+- metric: R² on log value (5-fold KFold CV on train, mean ± std) primary; MAE and RMSE on log value, MAE in €, median absolute % error secondary
+
 ## Gates
 - Gate A: approved 2026-12-04
+- Gate B: approved 2026-12-04
 
 ## Figures
 - Figure 01_missingness.png: 13 of 26 columns have missing values; worst is current_national_team_id at 86.7%.
 - Figure 02_target_balance.png: market_value_in_eur ranges 1e+04 to 2e+08 with median 6e+05; a mean-predictor baseline is the number to beat.
 - Figure 02_distributions.png: Histograms of 8 numeric features; 6 are strongly skewed (current_club_id, height_in_cm, international_caps, international_goals, current_national_team_id), which matters for scaling and outliers.
 - Figure 02_correlations.png: Strongest correlation with market_value_in_eur: highest_market_value_in_eur (0.80); anything above 0.95 is a leakage suspect.
+- Figure 04_train_test_target.png: Train (14,723) and test (3,681) have the same log-value distribution (medians 13.30 vs 13.22), so the test set is a fair final check.
