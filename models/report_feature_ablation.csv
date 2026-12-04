@@ -1,0 +1,7 @@
+feature set,n features,model,CV R2 mean,CV R2 std,CV MAE (log),median APE (%),fit time / fold (s)
+1. Profile only,12,Ridge,0.5042,0.0134,0.8768,61.3643,0.437
+1. Profile only,12,HistGB (tuned),0.6282,0.0084,0.7472,54.076,2.7613
+2. + 12-month counts,18,Ridge,0.6212,0.0098,0.7622,55.2188,0.3153
+2. + 12-month counts,18,HistGB (tuned),0.7237,0.0066,0.6426,47.8747,3.4566
+3. + our new features (all 26),26,Ridge,0.6861,0.0085,0.6932,51.4622,0.3361
+3. + our new features (all 26),26,HistGB (tuned),0.7256,0.0046,0.6406,47.8436,3.899
