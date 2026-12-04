@@ -43,6 +43,7 @@ Model rationale:
 - Gate A: approved 2026-12-04
 - Gate B: approved 2026-12-04
 - Gate C: approved 2026-12-04
+- Gate D: approved 2026-12-04
 
 ## Figures
 - Figure 01_missingness.png: 13 of 26 columns have missing values; worst is current_national_team_id at 86.7%.
@@ -62,4 +63,34 @@ Model rationale:
 - **Input drift:** each new Transfermarkt snapshot, compare age, minutes, league mix and the share of players without match data against the training set; alert if a league's share or a feature's median moves by more than 20%.
 - **Prediction drift:** compare the distribution of predicted values with the new snapshot's actual values; recompute R2 and median APE on players whose value changed.
 - **Retrain trigger:** R2 (log) below 0.70 or median APE above 50% on a new snapshot, or once per transfer window.
-- **How:** rerun the same notebooks task1 → task2 → task3 with a new reference date; this creates a new locked test set and needs the gates again.
+- **How:** change `REF_DATE` in `src/config.py`, rebuild with `scripts/run_all.py` (or the notebooks task1 → task4), make a NEW locked test split with `guard.split`, and pass the gates again. Recompute the interval *q* (Task 4) and `models/app_schema.json`, then push: the app redeploys itself.
+
+## Wrap-up report (Gate D)
+
+**What was done** (all 16 steps: 4 notebooks, `src/` modules, app)
+- Steps 1–4 (Task 1): profiled 50,149 players, kept 18,404 active players with a value, fixed 8 impossible heights, dropped the career-peak leak column, documented every missing-value rule.
+- Steps 5–8 (Task 2): built 26 leak-free features (profile + last 12 months of matches), split 80/20 with the test set fingerprinted and locked, preprocessing learned on train only.
+- Steps 9–12 (Task 3): median dummy and Ridge baselines, then Ridge / Random Forest / HistGradientBoosting with defaults → 5-fold CV → tuning, all on train.
+- Steps 13–14: error analysis on out-of-fold predictions, then the single test evaluation.
+- Step 15: saved pipeline + model card (`docs/MODEL_CARD.md`), Task 4 intervals and SHAP, Streamlit app live at https://football-player-value-ml.streamlit.app, `src/` modules that rebuild everything and prove the split is the frozen one, 24 tests, CI green.
+- Step 16: monitoring and retraining plan (section above).
+
+**What was found**
+- Final model: tuned HistGradientBoosting. CV R² 0.726 ± 0.005; **test R² 0.733 (used once)**, MAE €1.37M, median abs % error 46.4%.
+- Success criteria: R² ≥ 0.70 **met**; median % error ≤ 40% **not met**. The model is good for ranking players, not for exact prices.
+- 80% range = prediction ÷/× 2.76; covers 80.0% of training players out-of-fold (73–84% per value band). Point predictions are calibrated within ~5% per decile.
+- Top drivers (SHAP): league, age (peak 26–29), minutes, contract months left, games. They agree with football knowledge.
+- Weak spots: players without match data (55% of players), young prospects (potential is not in the data), famous veterans, South American leagues (Argentina range coverage 63%).
+- No league or nationality has a median error beyond ±20%.
+
+**Decisions and why**
+- log1p target and keep every star: the outliers are real players, not errors.
+- Random split (no time or group structure: one row per player, one snapshot date); 5-fold CV instead of a separate validation set.
+- HistGB chosen: its lead (0.039 R²) is about 5× the fold noise; Random Forest overfits (train R² 0.92).
+- Conformal interval instead of quantile models or CQR: the only method that kept ~80% coverage for expensive players too.
+- The test set was never used again after step 14: Task 4, the app and `src/evaluate.py` use OOF predictions or the frozen result (`test_touches` = 1).
+
+**Open items / next steps**
+- The 40% error goal needs new information: the previous market value (from `player_valuations.csv`, dated ≤ reference date − 365 days) or youth-team data. That needs a new test strategy agreed with the user (a new locked split), not a second look at this test set.
+- Optional (plan B-S2): temporal holdout, train at 2025-06-12 and test on 2026 values.
+- Report note (`WHAT_WE_CHANGED.md` → Notes to resolve): the downloaded appearances snapshot (2026-09-05) is later than players.csv; features use only dates ≤ 2026-06-12.
