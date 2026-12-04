@@ -35,13 +35,13 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 
 | | Feature | Status |
 |---|---|---|
-| 🧹 | Data audit: duplicates, missing values, invalid values, outliers (IQR / Z-score) | ⬜ planned |
-| 📊 | EDA: univariate, bivariate, VIF, written insights | ⬜ planned |
+| 🧹 | Data audit: duplicates, missing values, invalid values, outliers (IQR / Z-score) | ✅ Task 1 notebook |
+| 📊 | EDA: univariate, bivariate, VIF, written insights | ✅ Task 1 notebook |
 | 🔧 | Reproducible `src/` pipeline; all preprocessing fitted on training folds only | ⬜ planned |
-| 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned | ⬜ planned |
-| 📏 | P10–P90 prediction ranges with a measured coverage check | ⬜ planned |
-| 🔍 | SHAP: global importance, local waterfalls, bias by league | ⬜ planned |
-| 🖥️ | Streamlit app with input validation, deployed free | ⬜ planned |
+| 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned; test set used once | ✅ Task 3 notebook |
+| 📏 | 80% prediction ranges with a measured coverage check (conformal, 80.0% out-of-fold) | ✅ Task 4 notebook |
+| 🔍 | SHAP: global importance, local waterfalls, bias by league and nationality | ✅ Task 4 notebook |
+| 🖥️ | Streamlit app with input validation, ranges and SHAP explanations | ✅ runs locally · deploy ⬜ planned |
 | 🧪 | Environment smoke test + CI on every push | ✅ done |
 
 ## 🏗️ Pipeline
@@ -64,10 +64,13 @@ flowchart LR
 
 ```
 football-player-value-ml/
-├── notebooks/              # original analysis notebooks 01–08
+├── app/                    # Streamlit app: streamlit_app.py (UI) + predictor.py (tested logic)
+├── notebooks/              # task1–task4 course notebooks + original notebooks 01–08
+├── ml_pipeline/            # PIPELINE.md (gates, figures, final test log), guard.py, figures/
 ├── data/                   # players*.csv (small) · large tables are git-ignored
-├── models/                 # feature_schema.json (+ legacy model, see note)
-├── scripts/smoke_test.py   # environment + data check (no training)
+├── models/                 # task2–task4 artifacts, app_schema.json (+ legacy model, see note)
+├── scripts/                # smoke_test.py, build_app_schema.py
+├── tests/                  # pytest tests for the app logic
 ├── docs/
 │   ├── PROJECT_PLAN.md     # team plan, 10-day schedule, viva prep
 │   └── ORIGINAL_README.md  # README of the project we built on
@@ -90,6 +93,12 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe scripts\smoke_test.py
 ```
 On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
+
+Run the app and the tests:
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
+.\.venv\Scripts\python.exe -m pytest tests -q
+```
 If pip fails with `CERTIFICATE_VERIFY_FAILED`, add `--use-feature=truststore`.
 
 ### Get the large tables (not committed)
@@ -113,7 +122,16 @@ Alternatively, download them from [Kaggle](https://www.kaggle.com/datasets/david
 
 ## 📈 Results
 
-_To be added during the sprint:_ model comparison (default vs tuned), final test metrics, interval coverage, SHAP plots and app screenshots. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
+| | Value |
+|---|---|
+| Final model | HistGradientBoosting (tuned), chosen by 5-fold CV on the training set |
+| CV R² (log value) | 0.726 ± 0.005 (Ridge 0.686, Random Forest 0.686, median dummy −0.012) |
+| **Test R² (log value), used once** | **0.733** · MAE €1.37M · median abs % error 46.4% |
+| 80% range coverage | 80.0% out-of-fold (73–84% in every value band) |
+| Top SHAP drivers | league 14%, age 12%, minutes 11.5%, contract months left 11%, games 10% |
+| Bias check | no league or nationality beyond ±20% median error |
+
+Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
 
 ## 👥 Team
 
