@@ -1,0 +1,368 @@
+{
+  "schema_version": "1",
+  "created": "2026-12-04",
+  "shape": {
+    "n_rows": 18404,
+    "n_cols": 26,
+    "memory_mb": 9.56,
+    "sampled": false,
+    "sample_rows": null
+  },
+  "target": {
+    "name": "market_value_in_eur",
+    "task": "regression",
+    "n_classes": null,
+    "class_balance": null,
+    "minority_frac": null
+  },
+  "columns": {
+    "player_id": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 18404,
+      "unique_frac": 1.0
+    },
+    "first_name": {
+      "kind": "categorical",
+      "missing_frac": 0.0567,
+      "n_unique": 6006,
+      "unique_frac": 0.3263,
+      "n_levels": 6006,
+      "top": {
+        "David": 0.0073,
+        "Daniel": 0.0062,
+        "Lucas": 0.0062,
+        "Kevin": 0.0045,
+        "Juan": 0.0041
+      }
+    },
+    "last_name": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 13738,
+      "unique_frac": 0.7465,
+      "n_levels": 13738,
+      "top": {
+        "Kim": 0.0047,
+        "Lee": 0.0033,
+        "Rodr\u00edguez": 0.0028,
+        "Garc\u00eda": 0.0028,
+        "Mart\u00ednez": 0.0025
+      }
+    },
+    "name": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 18159,
+      "unique_frac": 0.9867
+    },
+    "last_season": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1,
+      "unique_frac": 0.0001,
+      "min": 2025.0,
+      "median": 2025.0,
+      "max": 2025.0,
+      "skew": null,
+      "outlier_frac": 0.0
+    },
+    "current_club_id": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1428,
+      "unique_frac": 0.0776,
+      "min": 2.0,
+      "median": 2417.0,
+      "max": 138189.0,
+      "skew": 2.8595,
+      "outlier_frac": 0.1504
+    },
+    "player_code": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 18148,
+      "unique_frac": 0.9861
+    },
+    "country_of_birth": {
+      "kind": "categorical",
+      "missing_frac": 0.0847,
+      "n_unique": 181,
+      "unique_frac": 0.0098,
+      "n_levels": 181,
+      "top": {
+        "Argentina": 0.0632,
+        "Brazil": 0.0587,
+        "France": 0.048,
+        "Spain": 0.0397,
+        "Japan": 0.0363
+      }
+    },
+    "city_of_birth": {
+      "kind": "categorical",
+      "missing_frac": 0.084,
+      "n_unique": 6839,
+      "unique_frac": 0.3716,
+      "n_levels": 6839,
+      "top": {
+        "London\u00a0\u00a0": 0.0104,
+        "S\u00e3o Paulo\u00a0\u00a0": 0.0071,
+        "Montevideo\u00a0\u00a0": 0.0053,
+        "Zagreb\u00a0\u00a0": 0.0052,
+        "Buenos Aires\u00a0\u00a0": 0.005
+      }
+    },
+    "country_of_citizenship": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 173,
+      "unique_frac": 0.0094,
+      "n_levels": 173,
+      "top": {
+        "Argentina": 0.0563,
+        "Brazil": 0.0531,
+        "Japan": 0.0347,
+        "Colombia": 0.033,
+        "Spain": 0.0328
+      }
+    },
+    "date_of_birth": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 6326,
+      "unique_frac": 0.3437,
+      "n_levels": 6326,
+      "top": {
+        "2000-03-25 00:00:00": 0.0008,
+        "2000-02-01 00:00:00": 0.0007,
+        "2000-02-15 00:00:00": 0.0007,
+        "2000-05-03 00:00:00": 0.0007,
+        "2001-05-28 00:00:00": 0.0007
+      }
+    },
+    "sub_position": {
+      "kind": "categorical",
+      "missing_frac": 0.0016,
+      "n_unique": 13,
+      "unique_frac": 0.0007,
+      "n_levels": 13,
+      "top": {
+        "Centre-Back": 0.1779,
+        "Centre-Forward": 0.1264,
+        "Goalkeeper": 0.1093,
+        "Central Midfield": 0.1062,
+        "Defensive Midfield": 0.0841
+      }
+    },
+    "position": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 5,
+      "unique_frac": 0.0003,
+      "n_levels": 5,
+      "top": {
+        "Defender": 0.3281,
+        "Midfield": 0.2859,
+        "Attack": 0.2753,
+        "Goalkeeper": 0.1091,
+        "Missing": 0.0016
+      }
+    },
+    "foot": {
+      "kind": "categorical",
+      "missing_frac": 0.0763,
+      "n_unique": 3,
+      "unique_frac": 0.0002,
+      "n_levels": 3,
+      "top": {
+        "right": 0.7189,
+        "left": 0.2493,
+        "both": 0.0318
+      }
+    },
+    "height_in_cm": {
+      "kind": "numeric",
+      "missing_frac": 0.0383,
+      "n_unique": 55,
+      "unique_frac": 0.003,
+      "min": 17.0,
+      "median": 182.0,
+      "max": 210.0,
+      "skew": -4.0392,
+      "outlier_frac": 0.0028
+    },
+    "contract_expiration_date": {
+      "kind": "categorical",
+      "missing_frac": 0.1866,
+      "n_unique": 133,
+      "unique_frac": 0.0072,
+      "n_levels": 133,
+      "top": {
+        "2027-06-30 00:00:00": 0.2287,
+        "2028-06-30 00:00:00": 0.1951,
+        "2029-06-30 00:00:00": 0.1254,
+        "2026-12-31 00:00:00": 0.117,
+        "2027-12-31 00:00:00": 0.0652
+      }
+    },
+    "agent_name": {
+      "kind": "categorical",
+      "missing_frac": 0.3212,
+      "n_unique": 2231,
+      "unique_frac": 0.1212,
+      "n_levels": 2231,
+      "top": {
+        "THE\u00b7TEAM": 0.0391,
+        "CAA Stellar": 0.0219,
+        "CAA Base Ltd": 0.0169,
+        "ProStar": 0.0162,
+        "AS1": 0.0134
+      }
+    },
+    "image_url": {
+      "kind": "text",
+      "missing_frac": 0.0,
+      "n_unique": 17117,
+      "unique_frac": 0.9301,
+      "median_length": 81
+    },
+    "international_caps": {
+      "kind": "numeric",
+      "missing_frac": 0.2443,
+      "n_unique": 157,
+      "unique_frac": 0.0085,
+      "min": 0.0,
+      "median": 5.0,
+      "max": 233.0,
+      "skew": 3.0519,
+      "outlier_frac": 0.119
+    },
+    "international_goals": {
+      "kind": "numeric",
+      "missing_frac": 0.2443,
+      "n_unique": 68,
+      "unique_frac": 0.0037,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 146.0,
+      "skew": 10.4861,
+      "outlier_frac": 0.1347
+    },
+    "current_national_team_id": {
+      "kind": "numeric",
+      "missing_frac": 0.8668,
+      "n_unique": 116,
+      "unique_frac": 0.0063,
+      "min": 3262.0,
+      "median": 5598.0,
+      "max": 53982.0,
+      "skew": 2.2591,
+      "outlier_frac": 0.0184
+    },
+    "url": {
+      "kind": "text",
+      "missing_frac": 0.0,
+      "n_unique": 18404,
+      "unique_frac": 1.0,
+      "median_length": 68
+    },
+    "current_club_domestic_competition_id": {
+      "kind": "categorical",
+      "missing_frac": 0.1192,
+      "n_unique": 32,
+      "unique_frac": 0.0017,
+      "n_levels": 32,
+      "top": {
+        "ARG1": 0.0553,
+        "MLS1": 0.049,
+        "GB1": 0.0427,
+        "BRA1": 0.0393,
+        "JAP1": 0.039
+      }
+    },
+    "current_club_name": {
+      "kind": "categorical",
+      "missing_frac": 0.1192,
+      "n_unique": 625,
+      "unique_frac": 0.034,
+      "n_levels": 625,
+      "top": {
+        "Auckland FC": 0.0029,
+        "CFR Cluj": 0.0025,
+        "Aberdeen FC": 0.0025,
+        "Avispa Fukuoka": 0.0025,
+        "Esporte Clube Vit\u00f3ria": 0.0025
+      }
+    },
+    "market_value_in_eur": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 106,
+      "unique_frac": 0.0058,
+      "min": 10000.0,
+      "median": 600000.0,
+      "max": 200000000.0,
+      "skew": 8.0692,
+      "outlier_frac": 0.1297
+    },
+    "highest_market_value_in_eur": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 149,
+      "unique_frac": 0.0081,
+      "min": 10000.0,
+      "median": 1000000.0,
+      "max": 200000000.0,
+      "skew": 5.7525,
+      "outlier_frac": 0.1335
+    }
+  },
+  "duplicates": {
+    "exact_row_frac": 0.0
+  },
+  "constant_columns": [
+    "last_season"
+  ],
+  "high_cardinality_categoricals": [
+    "first_name",
+    "last_name",
+    "country_of_birth",
+    "city_of_birth",
+    "country_of_citizenship",
+    "date_of_birth",
+    "contract_expiration_date",
+    "agent_name",
+    "current_club_name"
+  ],
+  "datetime_columns": [],
+  "time_col": null,
+  "group_col": null,
+  "entity_candidates": [
+    "player_id",
+    "current_club_id",
+    "current_national_team_id",
+    "current_club_domestic_competition_id"
+  ],
+  "leakage_suspects": [],
+  "traits": {
+    "n_rows": 18404,
+    "n_features": 25,
+    "task": "regression",
+    "minority_frac": null,
+    "has_datetime": false,
+    "has_groups": false,
+    "small_data": false,
+    "imbalanced": false,
+    "high_card_categoricals": [
+      "first_name",
+      "last_name",
+      "country_of_birth",
+      "city_of_birth",
+      "country_of_citizenship",
+      "date_of_birth",
+      "contract_expiration_date",
+      "agent_name",
+      "current_club_name"
+    ]
+  }
+}
