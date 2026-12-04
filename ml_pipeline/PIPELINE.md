@@ -17,9 +17,10 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 | 10 | Model training | done | defaults, same 5 KFold folds: Ridge 0.686, RandomForest 0.683 (train 0.956, overfits), HistGB 0.723 |
 | 11 | Hyperparameter tuning | done | Grid/RandomizedSearchCV on train folds only: Ridge +0.000, RF +0.004, HistGB +0.002 (0.726) |
 | 12 | Model evaluation | done | OOF actual-vs-predicted, residuals, error by value band; winner HistGB tuned, CV R2 0.726 +/- 0.005, median APE 47.8% (contract: R2 met, % error <= 40% not met) |
-| 13–14 | Error analysis, final test | todo | |
-| 15 | Deployment | todo (Streamlit app, later) | |
-| 16 | Monitoring plan | todo | |
+| 13 | Error analysis | done | OOF of winner: worst = minimum-value players in ARG/BRA and potential/fame cases; median APE by league 36% (AUS1) to 65% (ARG1); no match data 50% vs 46% |
+| 14 | Final test | done | `guard.final_test`, touch 1: test R2 0.7335 (CV 0.726), MAE 1.37M EUR, median APE 46.4%; R2 target met, 40% APE target not met |
+| 15 | Deployment | partly done | `models/task3_best_pipeline.joblib` + `task3_model_card.json`, reload verified; Streamlit app later (plan item B-M6) |
+| 16 | Monitoring plan | done | see section below |
 
 ## Problem contract (step 3)
 - **Target:** `market_value_in_eur`, the Transfermarkt market value in euros, as of the July 2026 snapshot. Modelled as `log1p(value)`; predictions turned back to euros with `expm1`.
@@ -50,3 +51,11 @@ Model rationale:
 - Figure 02_correlations.png: Strongest correlation with market_value_in_eur: highest_market_value_in_eur (0.80); anything above 0.95 is a leakage suspect.
 - Figure 04_train_test_target.png: Train (14,723) and test (3,681) have the same log-value distribution (medians 13.30 vs 13.22), so the test set is a fair final check.
 - Figure 12_best_model_oof.png: HistGB out-of-fold predictions on the training set: CV R2 0.726 +/- 0.005, median abs % error 48%. Points follow the diagonal; residuals are centred on 0 with wider spread for cheap players.
+- Figure 13_error_by_league.png: Median abs % error ranges from 36% (AUS1) to 65% (ARG1); players without match data have 50% vs 46% with it, so missing performance data is the main weakness.
+- Step 14 final test: r2_score=0.7335 (touch 1, 2026-12-04)
+
+## Monitoring + retraining plan (step 16)
+- **Input drift:** each new Transfermarkt snapshot, compare age, minutes, league mix and the share of players without match data against the training set; alert if a league's share or a feature's median moves by more than 20%.
+- **Prediction drift:** compare the distribution of predicted values with the new snapshot's actual values; recompute R2 and median APE on players whose value changed.
+- **Retrain trigger:** R2 (log) below 0.70 or median APE above 50% on a new snapshot, or once per transfer window.
+- **How:** rerun the same notebooks task1 → task2 → task3 with a new reference date; this creates a new locked test set and needs the gates again.
