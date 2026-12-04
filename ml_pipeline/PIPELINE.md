@@ -13,7 +13,10 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 | 6 | Split | done | `guard.split` seed 42: 14,723 train / 3,681 test, 0 overlap, test fingerprint frozen; 5-fold CV on train replaces a val set |
 | 7 | Feature engineering | done | 26 features (16 numeric incl. age_sq, contract, per-90, minutes share; 5 flags; 5 categorical); none uses the target |
 | 8 | Preprocessing | done | ColumnTransformer learned on train only: median impute + StandardScaler; one-hot (countries with < 50 train rows grouped: 173 → 56 cols) → 133 columns, 0 NaN; saved `models/task2_preprocessor.joblib` |
-| 9–12 | Baseline, training, tuning, evaluation | todo | |
+| 9 | Baseline | done | `notebooks/task3_model_comparison.ipynb` §02: median dummy CV R2 -0.012; Ridge (simple model) 0.686 +/- 0.009 |
+| 10 | Model training | done | defaults, same 5 KFold folds: Ridge 0.686, RandomForest 0.683 (train 0.956, overfits), HistGB 0.723 |
+| 11 | Hyperparameter tuning | done | Grid/RandomizedSearchCV on train folds only: Ridge +0.000, RF +0.004, HistGB +0.002 (0.726) |
+| 12 | Model evaluation | done | OOF actual-vs-predicted, residuals, error by value band; winner HistGB tuned, CV R2 0.726 +/- 0.005, median APE 47.8% (contract: R2 met, % error <= 40% not met) |
 | 13–14 | Error analysis, final test | todo | |
 | 15 | Deployment | todo (Streamlit app, later) | |
 | 16 | Monitoring plan | todo | |
@@ -38,6 +41,7 @@ Model rationale:
 ## Gates
 - Gate A: approved 2026-12-04
 - Gate B: approved 2026-12-04
+- Gate C: approved 2026-12-04
 
 ## Figures
 - Figure 01_missingness.png: 13 of 26 columns have missing values; worst is current_national_team_id at 86.7%.
@@ -45,3 +49,4 @@ Model rationale:
 - Figure 02_distributions.png: Histograms of 8 numeric features; 6 are strongly skewed (current_club_id, height_in_cm, international_caps, international_goals, current_national_team_id), which matters for scaling and outliers.
 - Figure 02_correlations.png: Strongest correlation with market_value_in_eur: highest_market_value_in_eur (0.80); anything above 0.95 is a leakage suspect.
 - Figure 04_train_test_target.png: Train (14,723) and test (3,681) have the same log-value distribution (medians 13.30 vs 13.22), so the test set is a fair final check.
+- Figure 12_best_model_oof.png: HistGB out-of-fold predictions on the training set: CV R2 0.726 +/- 0.005, median abs % error 48%. Points follow the diagonal; residuals are centred on 0 with wider spread for cheap players.
