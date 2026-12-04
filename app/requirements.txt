@@ -1,0 +1,12 @@
+# Streamlit Community Cloud reads this file (it looks next to the entry file first).
+# Only what the app needs, pinned to the versions the model was trained and tested with.
+# scikit-learn must match: the saved pipeline is a pickle made with 1.9.1. Python 3.11.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+scipy==1.17.1
+joblib==1.6.0
+shap==0.51.0
+matplotlib==3.11.2
+plotly==7.2.0
