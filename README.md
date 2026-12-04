@@ -39,7 +39,7 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 |---|---|---|
 | 🧹 | Data audit: duplicates, missing values, invalid values, outliers (IQR / Z-score) | ✅ Task 1 notebook |
 | 📊 | EDA: univariate, bivariate, VIF, written insights | ✅ Task 1 notebook |
-| 🔧 | Reproducible `src/` pipeline; all preprocessing fitted on training folds only | ⬜ planned |
+| 🔧 | Reproducible `src/` pipeline; all preprocessing fitted on training folds only | ✅ `src/` + `scripts/run_all.py` |
 | 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned; test set used once | ✅ Task 3 notebook |
 | 📏 | 80% prediction ranges with a measured coverage check (conformal, 80.0% out-of-fold) | ✅ Task 4 notebook |
 | 🔍 | SHAP: global importance, local waterfalls, bias by league and nationality | ✅ Task 4 notebook |
@@ -66,14 +66,16 @@ flowchart LR
 
 ```
 football-player-value-ml/
+├── src/                    # config, data, features, train, evaluate (the notebooks as modules)
 ├── app/                    # Streamlit app: streamlit_app.py (UI) + predictor.py (tested logic)
 ├── notebooks/              # task1–task4 course notebooks + original notebooks 01–08
 ├── ml_pipeline/            # PIPELINE.md (gates, figures, final test log), guard.py, figures/
 ├── data/                   # players*.csv (small) · large tables are git-ignored
 ├── models/                 # task2–task4 artifacts, app_schema.json (+ legacy model, see note)
-├── scripts/                # smoke_test.py, build_app_schema.py
-├── tests/                  # pytest tests for the app logic
+├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py
+├── tests/                  # pytest: src/ reproduces the notebooks, app logic and validation
 ├── docs/
+│   ├── MODEL_CARD.md       # what the model is for, scores, limits, fairness
 │   ├── PROJECT_PLAN.md     # team plan, 10-day schedule, viva prep
 │   └── ORIGINAL_README.md  # README of the project we built on
 ├── report/REPORT.md        # course report (in progress)
@@ -96,11 +98,22 @@ py -3.11 -m venv .venv
 ```
 On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
 
-Run the app and the tests:
+Rebuild everything, run the tests, start the app:
 ```powershell
+.\.venv\Scripts\python.exe scriptsun_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
+.\.venv\Scripts\python.exe -m pytest tests -q         # 24 tests
 .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
-.\.venv\Scripts\python.exe -m pytest tests -q
 ```
+`run_all.py` needs `data/appearances.csv` (see below). The test set is never scored a second time:
+`src/evaluate.py` goes through `guard.final_test`, which prints the single recorded result instead.
+
+| Step | Notebook (explained) | Module (reproducible) |
+|---|---|---|
+| Clean + EDA | `notebooks/task1_data_cleaning_eda.ipynb` | `src/data.py` |
+| Features + split + preprocessing | `notebooks/task2_features_preprocessing.ipynb` | `src/features.py`, `src/data.py::split` |
+| Model comparison + tuning | `notebooks/task3_model_comparison.ipynb` | `src/train.py` |
+| Final test (once) | `notebooks/task3_model_comparison.ipynb` §07 | `src/evaluate.py` |
+| Intervals + SHAP + bias | `notebooks/task4_reliability_explainability.ipynb` | `app/predictor.py` (used by the app) |
 If pip fails with `CERTIFICATE_VERIFY_FAILED`, add `--use-feature=truststore`.
 
 ### Get the large tables (not committed)
@@ -133,7 +146,7 @@ Alternatively, download them from [Kaggle](https://www.kaggle.com/datasets/david
 | Top SHAP drivers | league 14%, age 12%, minutes 11.5%, contract months left 11%, games 10% |
 | Bias check | no league or nationality beyond ±20% median error |
 
-Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
+Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
 
 ## 👥 Team
 

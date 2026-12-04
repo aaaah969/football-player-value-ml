@@ -1,0 +1,8 @@
+model,stage,CV R2 mean,CV R2 std,CV MAE (log),median APE (%),fit time / fold (s)
+HistGB,tuned,0.7256,0.0046,0.6406,47.8436,2.643
+HistGB,default,0.7235,0.0069,0.6439,48.1541,1.83
+RandomForest,tuned,0.6862,0.0073,0.6895,51.5642,5.3337
+Ridge,default,0.6861,0.0085,0.6932,51.4622,0.2025
+Ridge,tuned,0.6861,0.0085,0.6932,51.4622,0.2053
+RandomForest,default,0.6826,0.006,0.6922,51.5419,5.784
+Dummy (median),default,-0.0118,0.0031,1.2507,81.7143,0.1831

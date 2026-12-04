@@ -18,7 +18,10 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-lock.txt   # exact tested versions (the saved model needs scikit-learn 1.9.1)
 
       - name: Run smoke test
         run: python scripts/smoke_test.py
+
+      - name: Run tests
+        run: python -m pytest tests -q   # the appearances.csv test is skipped in CI (file is git-ignored)
