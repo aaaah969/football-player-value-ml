@@ -1,0 +1,20 @@
+{
+  "method": "split-conformal interval on the log scale: [pred - q, pred + q] with q = 80% quantile of |OOF error|",
+  "q_log": 1.0159,
+  "factor": 2.762,
+  "usage": "low = expm1(pred_log - q_log), high = expm1(pred_log + q_log)",
+  "nominal_coverage": 0.8,
+  "oof_coverage": {
+    "overall": 0.8001,
+    "< \u20ac0.5M": 0.806,
+    "\u20ac0.5\u20132M": 0.8438,
+    "\u20ac2\u201310M": 0.7287,
+    "\u20ac10\u201350M": 0.7949,
+    "> \u20ac50M": 0.8367
+  },
+  "compared": {
+    "quantile models": 0.7377,
+    "CQR": 0.8002
+  },
+  "note": "coverage measured out-of-fold on the training set; the test set was not used"
+}

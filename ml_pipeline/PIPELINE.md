@@ -17,9 +17,9 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 | 10 | Model training | done | defaults, same 5 KFold folds: Ridge 0.686, RandomForest 0.683 (train 0.956, overfits), HistGB 0.723 |
 | 11 | Hyperparameter tuning | done | Grid/RandomizedSearchCV on train folds only: Ridge +0.000, RF +0.004, HistGB +0.002 (0.726) |
 | 12 | Model evaluation | done | OOF actual-vs-predicted, residuals, error by value band; winner HistGB tuned, CV R2 0.726 +/- 0.005, median APE 47.8% (contract: R2 met, % error <= 40% not met) |
-| 13 | Error analysis | done | OOF of winner: worst = minimum-value players in ARG/BRA and potential/fame cases; median APE by league 36% (AUS1) to 65% (ARG1); no match data 50% vs 46% |
+| 13 | Error analysis | done | OOF of winner: worst = minimum-value players in ARG/BRA and potential/fame cases; median APE by league 36% (AUS1) to 65% (ARG1); no match data 50% vs 46%; Task 4 (`notebooks/task4_reliability_explainability.ipynb`, OOF only): 80% conformal interval covers 80.0% (73-84% per value band), calibration within 0.05 log per decile, SHAP top drivers league/age/minutes/contract, no league or nationality beyond +/-20% median error |
 | 14 | Final test | done | `guard.final_test`, touch 1: test R2 0.7335 (CV 0.726), MAE 1.37M EUR, median APE 46.4%; R2 target met, 40% APE target not met |
-| 15 | Deployment | partly done | `models/task3_best_pipeline.joblib` + `task3_model_card.json`, reload verified; Streamlit app later (plan item B-M6) |
+| 15 | Deployment | partly done | `models/task3_best_pipeline.joblib` + `task3_model_card.json`, reload verified; interval card `task4_interval_card.json` (q=1.016 log); Streamlit app later (plan item B-M6) |
 | 16 | Monitoring plan | done | see section below |
 
 ## Problem contract (step 3)
@@ -52,6 +52,10 @@ Model rationale:
 - Figure 04_train_test_target.png: Train (14,723) and test (3,681) have the same log-value distribution (medians 13.30 vs 13.22), so the test set is a fair final check.
 - Figure 12_best_model_oof.png: HistGB out-of-fold predictions on the training set: CV R2 0.726 +/- 0.005, median abs % error 48%. Points follow the diagonal; residuals are centred on 0 with wider spread for cheap players.
 - Figure 13_error_by_league.png: Median abs % error ranges from 36% (AUS1) to 65% (ARG1); players without match data have 50% vs 46% with it, so missing performance data is the main weakness.
+- Figure 13_interval_coverage.png: 80% intervals cover 73.8% (quantile models), 80.0% (conformal) and 80.0% (CQR) of training players out-of-fold; chosen conformal coverage per value band ranges 73-84%.
+- Figure 13_calibration.png: Mean actual vs mean predicted log value per predicted decile stays within 0.05 log units of the diagonal; conformal intervals promised 50-95% deliver 50-95%.
+- Figure 13_shap_global.png: Mean absolute SHAP per feature: top three are league_id (0.33), age (0.28) and minutes (0.27) log units; one-hot columns are summed back into their 26 source features.
+- Figure 13_bias_league_nationality.png: Median signed % error by league ranges -11% to 15% and by nationality (>=100 players) -13% to 19%; 0 leagues and 0 nationalities pass the +/-20% flag line.
 - Step 14 final test: r2_score=0.7335 (touch 1, 2026-12-04)
 
 ## Monitoring + retraining plan (step 16)
