@@ -19,7 +19,7 @@ not marimo, because the course sheets ask for Jupyter notebooks. Figures live in
 | 12 | Model evaluation | done | OOF actual-vs-predicted, residuals, error by value band; winner HistGB tuned, CV R2 0.726 +/- 0.005, median APE 47.8% (contract: R2 met, % error <= 40% not met) |
 | 13 | Error analysis | done | OOF of winner: worst = minimum-value players in ARG/BRA and potential/fame cases; median APE by league 36% (AUS1) to 65% (ARG1); no match data 50% vs 46%; Task 4 (`notebooks/task4_reliability_explainability.ipynb`, OOF only): 80% conformal interval covers 80.0% (73-84% per value band), calibration within 0.05 log per decile, SHAP top drivers league/age/minutes/contract, no league or nationality beyond +/-20% median error |
 | 14 | Final test | done | `guard.final_test`, touch 1: test R2 0.7335 (CV 0.726), MAE 1.37M EUR, median APE 46.4%; R2 target met, 40% APE target not met |
-| 15 | Deployment | partly done | `models/task3_best_pipeline.joblib` + `task3_model_card.json`, reload verified; interval card `task4_interval_card.json` (q=1.016 log); Streamlit app `app/streamlit_app.py` runs locally (B-M6, 17 tests pass); online deploy pending |
+| 15 | Deployment | done | `models/task3_best_pipeline.joblib` + `task3_model_card.json`, reload verified; interval card `task4_interval_card.json` (q=1.016 log); Streamlit app `app/streamlit_app.py` deployed at https://football-player-value-ml.streamlit.app (B-M6, 17 tests pass; Streamlit Cloud, Python 3.12, pinned app/requirements.txt) |
 | 16 | Monitoring plan | done | see section below |
 
 ## Problem contract (step 3)

@@ -4,6 +4,8 @@
 
 **Explainable prediction of football players' market values: a leak-free scikit-learn pipeline, honest prediction ranges, SHAP explanations and a Streamlit app.**
 
+🔗 **Live app:** https://football-player-value-ml.streamlit.app
+
 [![Smoke test](https://github.com/aaaah969/football-player-value-ml/actions/workflows/smoke-test.yml/badge.svg)](https://github.com/aaaah969/football-player-value-ml/actions/workflows/smoke-test.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-pipeline-F7931E?logo=scikitlearn&logoColor=white)
@@ -41,7 +43,7 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 | 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned; test set used once | ✅ Task 3 notebook |
 | 📏 | 80% prediction ranges with a measured coverage check (conformal, 80.0% out-of-fold) | ✅ Task 4 notebook |
 | 🔍 | SHAP: global importance, local waterfalls, bias by league and nationality | ✅ Task 4 notebook |
-| 🖥️ | Streamlit app with input validation, ranges and SHAP explanations | ✅ runs locally · deploy ⬜ planned |
+| 🖥️ | Streamlit app with input validation, ranges and SHAP explanations | ✅ [live](https://football-player-value-ml.streamlit.app) |
 | 🧪 | Environment smoke test + CI on every push | ✅ done |
 
 ## 🏗️ Pipeline
