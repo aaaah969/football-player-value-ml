@@ -7,7 +7,7 @@
 
 The files are grouped from **most important (1)** to **least important (8)**. Someone new should read group 1 and open the app first, then follow the groups in order.
 
-**Visual walkthrough of every piece of code:** open [`docs/CODE_EXPLAINED.html`](docs/CODE_EXPLAINED.html) in a browser. It shows each piece of code with its explanation next to it.
+**Visual walkthrough of every piece of code:** open [`docs/CODE_EXPLAINED.html`](docs/CODE_EXPLAINED.html) in a browser. It shows each piece of code with its explanation next to it. Its last section, **Viva prep**, has the numbers to know, 11 comparison tables (why each algorithm and method was chosen) and 94 practice questions with model answers.
 
 ---
 

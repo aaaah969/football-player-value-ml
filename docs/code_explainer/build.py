@@ -3,7 +3,7 @@
     python docs/code_explainer/build.py
 
 The code shown is read from the real files at build time, so the page always matches the repo.
-Explanations live in content_py.py (Python files) and content_nb.py (notebook cells). The build fails if
+Explanations live in content_py.py (Python files) and content_nb.py (notebook cells); the viva prep section in content_viva.py. The build fails if
 a line of a covered file, or a notebook code cell, has no explanation, or if an anchor no longer matches.
 """
 from __future__ import annotations
@@ -24,6 +24,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from content_nb import NB  # noqa: E402
 from content_py import EXCERPTS, PY  # noqa: E402
+from content_viva import CHEAT, COMPARISONS, QA  # noqa: E402
 
 OUT = ROOT / "docs" / "CODE_EXPLAINED.html"
 FORMATTER = HtmlFormatter(style="friendly", nowrap=True)
@@ -230,12 +231,20 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 th{background:#f0f2f8}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .flow span{background:#eef0ff;border:1px solid #c9cef5;border-radius:8px;padding:6px 10px;font-size:13px}.flow b{color:var(--accent)}
 .hidden{display:none!important}
+h3.vt{font-size:18px;margin:26px 0 6px}.take{background:#f4f6ff;border-left:4px solid var(--accent);padding:8px 12px;margin-top:10px;border-radius:4px}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0}
+details.qa summary{cursor:pointer;padding:11px 16px;font-weight:600;list-style:none}details.qa summary::-webkit-details-marker{display:none}
+details.qa summary:before{content:'Q';display:inline-block;background:var(--accent);color:#fff;border-radius:5px;font-size:11px;padding:1px 6px;margin-right:9px}
+details.qa[open] summary{border-bottom:1px solid var(--line)}details.qa .a{padding:10px 18px 4px}details.qa .a p{margin:0 0 8px}
+.tools button{border:1px solid #c9cef5;background:#eef0ff;border-radius:6px;padding:6px 12px;margin:0 6px 6px 0;cursor:pointer;font-size:13px}
+table.cheat td:first-child{width:220px;font-weight:600}
 @media(max-width:1000px){nav{display:none}main{margin-left:0;padding:16px}.row{grid-template-columns:1fr}.row .c{border-right:0;border-bottom:1px solid var(--line)}}
 """
 JS = """
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{const t=q.value.toLowerCase().trim();
-document.querySelectorAll('.row').forEach(r=>r.classList.toggle('hidden',t&&!r.textContent.toLowerCase().includes(t)));});
+document.querySelectorAll('.row,details.qa').forEach(r=>r.classList.toggle('hidden',t&&!r.textContent.toLowerCase().includes(t)));});
+function qaAll(open){document.querySelectorAll('details.qa').forEach(d=>d.open=open);}
 """
 
 
@@ -256,7 +265,8 @@ typical error 46%. Every estimate comes with an 80% range (÷/× 2.76) and SHAP 
 <div class="card"><b>How to read it.</b> Follow the order of the sidebar: the 4 course notebooks first (they tell the story), then the
 modules that turn them into reusable code, the app, the scripts and the tests. Use the search box to show only the blocks that
 mention a word (for example <code>leak</code>, <code>median</code>, <code>SHAP</code>, <code>test_touches</code>). Terms are defined in the
-<a href="#glossary">glossary</a>.</div>""")
+<a href="#glossary">glossary</a>. The last part, <a href="#viva"><b>Viva prep</b></a>, has the numbers to know, comparison tables
+(why each algorithm and method was chosen) and a question bank with model answers.</div>""")
     body.append("""
 <h2 class="sec" id="flow">How the pieces connect</h2>
 <div class="card flow">
@@ -306,12 +316,54 @@ mention a word (for example <code>leak</code>, <code>median</code>, <code>SHAP</
                 '<code>eda_figures()</code> (drew the <code>01_</code>/<code>02_</code> figures) ran once at the start and are not repeated line by line.</p>')
     body.extend(excerpt_blocks("ml_pipeline/guard.py", EXCERPTS["ml_pipeline/guard.py"]))
 
+    viva_nav, viva_body = viva()
+    nav.extend(viva_nav)
+    body.extend(viva_body)
+
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project B – ML code explained</title><style>{CSS}{FORMATTER.get_style_defs('pre.code')}</style></head>
 <body><nav><h2>ML code explained</h2><div class="sub">Football player market value</div>
 <input id="q" placeholder="Search code and explanations…">{''.join(nav)}</nav>
 <main>{''.join(body)}</main><script>{JS}</script></body></html>"""
+
+
+def table(headers: list, rows: list, cls: str = "") -> str:
+    def cell(v: str) -> str:
+        return md(v).removeprefix("<p>").removesuffix("</p>")
+    head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{cell(v)}</td>" for v in r) + "</tr>" for r in rows)
+    return f'<table class="{cls}"><tr>{head}</tr>{body}</table>' if headers else f'<table class="{cls}">{body}</table>'
+
+
+def viva() -> tuple[list[str], list[str]]:
+    n_q = sum(len(items) for _, _, items in QA)
+    nav = ['<div class="grp">Viva prep</div><a href="#viva">How to use it</a><a href="#cheat">Numbers to know</a>',
+           '<a href="#comparisons">Comparisons</a>']
+    nav += [f'<a class="f" href="#{cid}">{html.escape(title)}</a>' for cid, title, *_ in COMPARISONS]
+    nav.append('<a href="#questions">Question bank</a>')
+    nav += [f'<a class="f" href="#{tid}">{html.escape(title)}</a>' for tid, title, _ in QA]
+    body = [f"""
+<h2 class="sec" id="viva">Viva prep – get ready for the discussion</h2>
+<div class="card"><p><b>How to use this section.</b> 1) Learn the <a href="#cheat">numbers</a> by heart. 2) Read the
+<a href="#comparisons">comparison tables</a>: most "why did you choose X?" questions are answered there. 3) Go through the
+<a href="#questions">{n_q} questions</a>: read the question, answer out loud, then click it to check the model answer.
+Every answer points back to a notebook, file or number in this repository, so you can show the evidence.</p>
+<div class="tools"><button onclick="qaAll(false)">Hide all answers (self-test)</button><button onclick="qaAll(true)">Show all answers</button></div>
+<p class="purpose">Tip: the search box in the sidebar also filters the questions.</p></div>"""]
+    body.append('<h3 class="vt" id="cheat">Numbers to know by heart</h3><div class="card">'
+                + table([], [[k, v] for k, v in CHEAT], "cheat") + "</div>")
+    body.append('<h3 class="vt" id="comparisons">Comparisons – why we chose what we chose</h3>')
+    for cid, title, intro, headers, rows, take in COMPARISONS:
+        intro_html = f'<p class="purpose">{md(intro).removeprefix("<p>").removesuffix("</p>")}</p>' if intro else ""
+        body.append(f'<div class="card" id="{cid}"><h3 class="vt" style="margin-top:0">{html.escape(title)}</h3>{intro_html}'
+                    f'{table(headers, rows)}<div class="take">{md(take)}</div></div>')
+    body.append(f'<h3 class="vt" id="questions">Question bank ({n_q} questions)</h3>')
+    for tid, title, items in QA:
+        body.append(f'<h3 class="vt" id="{tid}">{html.escape(title)}</h3>')
+        body += [f'<details class="qa"><summary>{html.escape(q)}</summary><div class="a">{md(a)}</div></details>'
+                 for q, a in items]
+    return nav, body
 
 
 if __name__ == "__main__":
