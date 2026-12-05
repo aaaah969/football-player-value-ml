@@ -64,28 +64,28 @@ flowchart LR
 
 ## 📁 Repository structure
 
+New here? Read **[START_HERE.md](START_HERE.md)** first: every file, why it matters, and in which order to read it.
+
 ```
 football-player-value-ml/
+├── START_HERE.md           # guide to every file, ranked by importance
+├── README.md               # this page
+├── report/REPORT.md        # final course report
+├── notebooks/              # task1–task4 course notebooks (our work)
 ├── src/                    # config, data, features, train, evaluate (the notebooks as modules)
 ├── app/                    # Streamlit app: streamlit_app.py (UI) + predictor.py (tested logic)
-├── notebooks/              # task1–task4 course notebooks + original notebooks 01–08
+├── models/                 # trained pipeline, model card, interval card, SHAP/bias tables, app schema
 ├── ml_pipeline/            # PIPELINE.md (gates, figures, final test log), guard.py, figures/
-├── data/                   # players*.csv (small) · large tables are git-ignored
-├── models/                 # task2–task4 artifacts, app_schema.json (+ legacy model, see note)
-├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py
+├── data/                   # players.csv + processed/ (Task 1–2 outputs) · large tables are git-ignored
+├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py, feature_ablation.py
 ├── tests/                  # pytest: src/ reproduces the notebooks, app logic and validation
-├── docs/
-│   ├── MODEL_CARD.md       # what the model is for, scores, limits, fairness
-│   ├── PROJECT_PLAN.md     # team plan, 10-day schedule, viva prep
-│   └── ORIGINAL_README.md  # README of the project we built on
-├── report/REPORT.md        # course report (in progress)
-├── images/                 # figures
-├── templates/, static/     # legacy Flask assets (being replaced by Streamlit)
+├── docs/                   # MODEL_CARD.md, BASELINE_RUN.md, PROJECT_PLAN.md, code explainer page
+├── original_project/       # the project we built on, kept for credit and comparison (not used by our pipeline)
 ├── WHAT_WE_CHANGED.md      # every change we made vs the original
-└── requirements.txt
+└── requirements*.txt       # short list · exact lock file (CI) · app/requirements.txt for Streamlit Cloud
 ```
 
-> **Note on `models/best_model.joblib`:** this model was trained by the original author with scikit-learn 1.9.1. We do not load it. Pickle files can execute code, and version mismatches break loading, so we retrain with our own pinned environment.
+> **Note on `original_project/models/best_model.joblib`:** this model was trained by the original author. We do not load it. Pickle files can execute code, and version mismatches break loading, so we retrain with our own pinned environment.
 
 ## 🚀 Quick start
 
@@ -100,7 +100,8 @@ On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
 
 Rebuild everything, run the tests, start the app:
 ```powershell
-.\.venv\Scripts\python.exe scriptsun_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
+.\.venv\Scripts\python.exe scripts
+un_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
 .\.venv\Scripts\python.exe -m pytest tests -q         # 24 tests
 .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
 ```
@@ -146,7 +147,7 @@ Alternatively, download them from [Kaggle](https://www.kaggle.com/datasets/david
 | Top SHAP drivers | league 14%, age 12%, minutes 11.5%, contract months left 11%, games 10% |
 | Bias check | no league or nationality beyond ±20% median error |
 
-Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md#results).
+Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`original_project/README_ORIGINAL.md`](original_project/README_ORIGINAL.md#results).
 
 ## 👥 Team
 
@@ -162,7 +163,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
 
 ## 🙏 Credits
 
-This project builds on **[football-player-market-value-prediction](https://github.com/Anubhav1989/football-player-market-value-prediction)** by Anubhav (© 2026, MIT License). We kept its cleaning logic, feature ideas and model comparison. Every change we made is listed in [**WHAT_WE_CHANGED.md**](WHAT_WE_CHANGED.md), and the original README is preserved in [`docs/ORIGINAL_README.md`](docs/ORIGINAL_README.md).
+This project builds on **[football-player-market-value-prediction](https://github.com/Anubhav1989/football-player-market-value-prediction)** by Anubhav (© 2026, MIT License). We kept its cleaning logic, feature ideas and model comparison. Every change we made is listed in [**WHAT_WE_CHANGED.md**](WHAT_WE_CHANGED.md), and the original README is preserved in [`original_project/README_ORIGINAL.md`](original_project/README_ORIGINAL.md).
 
 ## 📄 License
 

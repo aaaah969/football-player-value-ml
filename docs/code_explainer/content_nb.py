@@ -1,0 +1,224 @@
+"""Explanations for every code cell of the 4 course notebooks.
+
+NB[notebook] = list of (cell index, text that must appear in the cell, explanation).
+The builder checks that every code cell of each notebook has exactly one explanation.
+Mini-markup as in content_py.py. "Result:" lines give what the cell printed in our run.
+"""
+
+NB = {}
+
+NB["task1_data_cleaning_eda"] = [
+    (1, "import warnings", """
+**Setup.**
+- Hides `FutureWarning` messages (notes about future library versions) so outputs stay readable.
+- Imports: `numpy` (maths), `pandas` (tables), `matplotlib`/`seaborn` (charts), `scipy.stats` (Z-scores).
+- `pd.set_option(...)`: show up to 40 columns, a wider line, and numbers with thousands separators and 2 decimals.
+- `RANDOM_STATE = 42`: fixed seed so random samples repeat. `DATA` = `../data` (the notebook runs inside `notebooks/`). `OUT` = `data/processed/`, created if missing.
+- `REF_DATE` = 2026-06-12: the project's "today" for age and contract length."""),
+    (4, "players = pd.read_csv", """
+**1.1 Read data.** Loads `players.csv` and prints its size. It also reads only 2 rows of `appearances.csv` to list its columns (the full table is used in Task 2). `players.head(3)` shows the first 3 rows.
+- Result: 50,149 players × 26 columns."""),
+    (7, "players.sample(5", "**1.2 Random sample.** Shows 5 random rows (seeded, so always the same 5). Random rows show the data better than the first rows, e.g. retired players with last season 2012."),
+    (10, "rows, cols = players.shape", "**1.3 Size.** `shape` gives (rows, columns); printed with a thousands separator. Result: 50,149 rows × 26 columns."),
+    (12, "players.info(", "**1.4 Info.** For every column: non-missing count and type. `memory_usage=\"deep\"` measures the real memory (24 MB). It showed that dates are stored as text and only 41,528 players have a market value."),
+    (15, "roles = {", "**1.5 Column roles.** A hand-written role for each column (ID, text, categorical, date, numeric, TARGET, LEAKAGE) shown next to its type. This decides what is kept, renamed or dropped: e.g. `highest_market_value_in_eur` is marked as leakage."),
+    (18, "players.describe().T", "**1.6 Description (numbers).** Count, mean, std, min, quartiles and max of each numeric column; `.T` turns the table so columns become rows. It revealed heights of 17 cm (impossible) and a value range of €10k–€200M."),
+    (19, "players.select_dtypes(exclude=", "**1.6 Description (text).** For text columns: count, number of unique values, most common value and its frequency (e.g. 202 nationalities, Brazil most common)."),
+    (22, "uniq = players.nunique()", "**1.7 Unique values.** Number of different values per column and as % of rows. 100% = a pure ID (player_id, url); thousands of values = too many to use as categories (names, agents, cities)."),
+    (25, "v = players[\"market_value_in_eur\"].dropna()", """
+**1.8 Balance.** A regression target has no classes, so instead we cut the value into 5 bands with `pd.cut` and count players per band.
+- `skew()` measures asymmetry (0 = symmetric). Result: skewness 11.8; 70% of players are under €0.5M and only 96 over €50M → the log transform later."""),
+    (29, "has_value = players[", """
+**2.0 Scope.** `pd.crosstab` counts players by last season and whether they have a value (last 5 seasons shown). Then we keep **last season 2025 and a value present** → `df`.
+- Result: 50,149 → 18,404 active players with a market value."""),
+    (32, "miss = df.isna().sum()", "**2.1 Missing values.** Missing count and % per column, only columns with missing values, sorted. Worst: national team ID 86.7%, agent 32%, caps 24.4%, contract date 18.7%."),
+    (34, "caps_group = np.select(", """
+**Evidence before filling.**
+- `np.select` labels each player as "missing", "zero" or "has caps"; then the median value per group. Missing caps (€400k) behave like few caps, not like stars, so 0 + a flag is fair.
+- Counts show `position == "Missing"` and missing `sub_position` are the **same 29 rows**.
+- The 10 smallest heights show 8 values of 17–19 cm: typing errors."""),
+    (37, "hi, cur = df[\"highest_market_value_in_eur\"]", "**Leakage proof.** The career-peak value is ≥ today's value in 100% of rows and equal in 38.9%; Spearman correlation 0.84. A model given this column would partly read the answer → dropped."),
+    (40, "clean = df.rename(", """
+**2.1 Apply the cleaning rules** (the same as `src/data.py → clean`):
+- Rename the league column to `league_id`.
+- `caps_missing` flag (made before filling), then caps and international goals → 0.
+- `no_league` flag, then missing league → "UNKNOWN".
+- Missing foot → "unknown"; position "Missing" → "Unknown"; missing sub-position → "Unknown".
+- Heights < 150 cm → `NaN` (8 rows). The median fill waits for Task 2 (train only).
+- Date text → real dates.
+- Drop IDs, personal data, the leak column and `last_season`.
+- Result: 18,404 × 15; left missing: height 713, contract date 3,434 (handled in Task 2)."""),
+    (42, "print(\"Duplicate player_id:\"", "**2.2 Duplicates.** 0 duplicate IDs, 0 duplicate rows (with or without the ID). 433 rows share a name with another row, but the table shows different birth dates and countries: different people (two Aaron Ramseys), all kept."),
+    (45, "def iqr_bounds(", """
+**2.3 Outlier detection.**
+- `iqr_bounds()`: the IQR rule. IQR = Q3 − Q1; a value is an outlier if below Q1 − 1.5·IQR or above Q3 + 1.5·IQR.
+- `stats.zscore`: how many standard deviations from the mean; |z| > 3 = outlier.
+- Both rules are applied to the value, log value, height, caps and age.
+- Result: 2,387 IQR outliers on the raw value but only 176 after `log1p`."""),
+    (46, "fig, axes = plt.subplots(1, 4", "Boxplots of value (€M), log value, height and caps; then the 8 most valuable players (Haaland, Yamal, Mbappé…). The extreme values are **real stars, not errors**."),
+    (49, "v = clean[\"market_value_in_eur\"]", """
+**2.4 Outlier treatment: 4 options compared** on the target: keep raw, cap at the IQR limit (winsorise), remove outliers, `log1p` transform. For each: rows kept, skewness, max.
+- Result: log1p keeps all 18,404 rows and gives skewness 0.41 (almost symmetric); removing would delete 2,387 players, the stars scouts care most about.
+- Two histograms show the raw value (a spike near 0) and the log value (a bell shape)."""),
+    (51, "clean.to_csv(", "Saves the cleaned table as `data/processed/players_task1_clean.csv` (18,404 × 15). Task 2 starts from this file."),
+    (53, "eda = clean.assign(", "**EDA helper columns** (for charts only; Task 2 builds the real features): age, contract months left and `log_value`. `NUM` and `CAT` list the numeric and categorical columns to explore."),
+    (55, "fig, axes = plt.subplots(2, 3", "**3.1 Univariate (numbers).** A histogram with a smooth curve (KDE) for each numeric column, plus mean, median, std, min, max and skew. Age ≈ 26, height almost normal, caps very skewed, log value skew 0.41."),
+    (56, "fig, axes = plt.subplots(2, 2", "**3.1 Univariate (categories).** Bar charts of the 15 most common values of position, foot, league and nationality, with the total number of values in each title."),
+    (59, "fig, axes = plt.subplots(2, 3, figsize=(18, 10))", """
+**3.2 Feature vs target.** Six charts against log value:
+- by position (boxplot), by age (dots + a red median line per age), by league (the 12 highest medians), by foot, vs caps (log scale), vs contract months.
+- Findings: the Premier League stands far above; value rises to a peak at 26–29 then falls (inverted U); longer contracts and more caps go with higher value; goalkeepers lowest."""),
+    (62, "fig, axes = plt.subplots(1, 3, figsize=(18, 4.5))", "**3.3 Feature vs feature.** Caps vs international goals (rise together), height by position (goalkeepers tallest), age vs caps (caps grow with age); then the share of each foot per position."),
+    (65, "corr = eda[NUM", """
+**3.4 Correlation.** Spearman correlation (rank-based, robust to skew) between numeric columns and flags, as a heatmap; then each column's correlation with log value, sorted by strength.
+- Result: contract months +0.45, caps +0.25, age only −0.05: its up-then-down shape cancels out in one number, which is why `age_sq` is added later."""),
+    (66, "from statsmodels.stats.outliers_influence import", """
+**VIF (variance inflation factor):** how much a column is explained by the other columns. `add_constant` adds the intercept needed for the formula; VIF is computed for each column (index 0 = the constant is skipped).
+- Rule: VIF > 5 = strong overlap. Result: all below 2 → no multicollinearity problem."""),
+    (69, "eda.groupby(\"position\").agg(", "**3.5 GroupBy by position**: number of players, median and mean value, mean age and height. Attackers are worth most, goalkeepers least and are older and taller."),
+    (70, "eda.groupby(\"league_id\").agg(", "**GroupBy by league** (12 highest medians): Premier League €12M vs €3–4M for the other top-5 leagues."),
+    (71, "age_band = pd.cut(", "**Median value (€M) by position and age band** with `pivot_table`. In every position value peaks at 27–29 and drops after 33; goalkeepers peak later (30–32)."),
+]
+
+NB["task2_features_preprocessing"] = [
+    (1, "import warnings", """
+**Setup and data.**
+- Imports, including the scikit-learn preprocessing pieces and `guard` from `../ml_pipeline` (the split and test lock).
+- Paths: `data/`, `data/processed/`, `models/`, `ml_pipeline/`. `REF_DATE` = 2026-06-12.
+- Reads the Task 1 clean file (dates parsed as dates) and only 7 columns of `appearances.csv`.
+- Result: clean 18,404 × 15; appearances 1,894,350 rows."""),
+    (4, "roles = pd.DataFrame({", "**1.1 Identify features.** Type and role of every Task 1 column: IDs kept aside, dates to become numbers, categories, numbers with missing values, the target, the flags."),
+    (7, "feat = clean.copy()", """
+**1.2 Create profile features** (row by row, nothing learned from other rows → safe before the split):
+- `age` (days ÷ 365.25) and `age_sq` (lets a linear model bend: value peaks mid-career).
+- `months` to contract end (days ÷ 30.44) → `has_contract_info`, `contract_months_left` (expired = 0, missing stays NaN for the pipeline), `contract_expiring_12m`.
+- `intl_goals_per_cap`: national-team scoring rate (0 without caps).
+- Shows a summary of the three new number columns."""),
+    (9, "start = REF_DATE - pd.Timedelta(days=365)", """
+**Performance in the last 12 months.**
+- Window: matches after 2025-06-12 and up to 2026-06-12 → 155,663 rows, 8,915 players. Never after the reference date.
+- Per player: games, minutes, goals, assists, yellow and red cards.
+- Per-90 rates only from 270 minutes (otherwise noise → 0); `minutes_share` = how much of each game he plays (≤ 1).
+- Left join onto all players; `has_recent_games` flag; players with no match get 0 (true, not a guess).
+- Result: only 45.1% of players have recent games (the table covers the main competitions only)."""),
+    (12, "TARGET = \"market_value_in_eur\"", "**1.3 Review changes.** Defines the column groups (16 numeric, 5 binary, 5 categorical = 26 features) and prints the 16 added columns and the 2 date columns removed as inputs."),
+    (16, "table = pd.concat(", "**2.1 Define inputs.** One table = IDs + 26 features + `log_value` = log1p(value). `X` = features, `y` = log value. Confirms one row per player."),
+    (18, "train, _, test = guard.split(", """
+**2.2 The split, done once.** `guard.split(...)` with 20% test, no validation set (`val_size=0.0`; 5-fold CV replaces it) and seed 42.
+- It refuses a random split if date columns exist, drops duplicates, checks no row is in both sets, and **saves the test fingerprint** with `test_touches = 0`.
+- `X_train, y_train, id_train` and the same for test.
+- Result: 14,723 train / 3,681 test; train and test have almost the same target statistics."""),
+    (19, "fig, ax = plt.subplots(figsize=(8, 3.5))", "Plots the target distribution of train and test (KDE curves) and saves it with `guard.fig` as `04_train_test_target.png` with its explanation: same shape, medians 13.30 vs 13.22 → the test set is a fair final check."),
+    (23, "print(\"Missing values in X_train", "Missing values in the training features before preprocessing: height 572, contract months 2,727. These are the only gaps the imputer must fill."),
+    (25, "numeric_pipe = Pipeline(", """
+**3. Preprocessing** (same recipe as `src/features.py`):
+- Numbers: median fill + standard scaling. Low-cardinality categories: most-frequent fill + one-hot. League and nationality: one-hot with values under 50 training players merged into `infrequent`. Flags: passthrough.
+- `fit_transform(X_train)`: **learns** medians, means, stds and the category lists from train only. `transform(X_test)`: **applies** them to test, unchanged.
+- Result: 133 columns in both."""),
+    (26, "medians = pd.Series(", "Shows what was learned from train: median height 182 cm, median contract 18.63 months; all 33 leagues kept; nationality 173 → 55 kept + 1 infrequent group (118 rare countries)."),
+    (30, "print(\"train:\", Xt_train.shape", "**4.1 Check outputs.** Shapes and the first 3 processed rows (scaled numbers, 0/1 columns)."),
+    (32, "checks = {", """
+**4.2 Validate.** 0 missing and 0 infinite values; train and test have the same columns in the same order; train + test = all rows; no player in both sets.
+- Scaled training columns have mean 0 and std 1 exactly, test means are near 0 but not exactly 0: **proof the scaler learned from train only**."""),
+    (35, "train.to_csv(", """
+**4.3 Save.** Raw splits (`task2_train.csv`, `task2_test.csv`; Task 3 re-learns preprocessing inside each CV fold), processed splits (for inspection), the fitted preprocessor (`joblib.dump`) and `task2_feature_info.json` (feature lists, split info, versions).
+- Reload check: the saved preprocessor gives identical output."""),
+]
+
+NB["task3_model_comparison"] = [
+    (1, "import warnings", """
+**Setup.**
+- Imports: the 4 models, metrics, `KFold`, `GridSearchCV`, `RandomizedSearchCV`, `loguniform`, `clone`, `guard`.
+- Loads the feature list from `task2_feature_info.json` and **only the training split** (`task2_train.csv`).
+- Loads the Task 2 preprocessor and `clone`s it: same settings but **unfitted**, so every CV fold re-learns it.
+- Result: training set 14,723 × 26."""),
+    (4, "def make_pipe(estimator):", """
+**2.1 One pipeline for every model**: `[preprocessor → model]`.
+- `DEFAULT_MODELS`: median dummy (the floor), Ridge, Random Forest and HistGB with default settings (only the seed set; `n_jobs=-1` changes speed, not results).
+- The last line displays the pipeline diagram."""),
+    (6, "CV = KFold(n_splits=5", """
+**2.2 Validation tools.**
+- `CV`: the same 5 shuffled folds (seed 42) for every model.
+- `cv_evaluate()`: for each fold, a fresh copy is fitted on 4/5 and predicts the last 1/5. It records train R², validation R², MAE, RMSE and fit time, and keeps the **out-of-fold (OOF) predictions**: every training player gets one honest prediction from a model that never saw him.
+- `euro_view()`: back to euros: MAE in € and the median absolute % error.
+- `summarize()`: one result row: mean and std of CV R², train R², the **gap** (train − validation = overfitting), MAE, RMSE, euro errors, fit time."""),
+    (8, "results, oof_preds, fold_tables = [], {}, {}", """
+**2.3 Defaults.** Runs CV for the 4 default models, stores folds and OOF predictions, and shows the default settings and the results table.
+- Result: dummy −0.012, Ridge 0.686, Random Forest 0.683, HistGB 0.723."""),
+    (10, "per_fold = pd.concat(", "**3.1 R² per fold** for each model, plus a mean ± std row. The folds agree closely (std ≤ 0.009), so the ranking is stable."),
+    (12, "gen = baseline[", "**3.2 Train vs validation R²** as bars. Random Forest: 0.956 on train vs 0.683 on validation = clear overfitting; Ridge has almost no gap; HistGB a moderate gap."),
+    (15, "SEARCHES = {", """
+**4. Hyperparameter tuning** on the training set, same folds, scored by R².
+- Ridge: `GridSearchCV` over 13 `alpha` values. Random Forest: 10 random combinations. HistGB: 20 random combinations (learning rate log-uniform 0.02–0.3, trees, leaves, min leaf size, L2).
+- `return_train_score=True` keeps train scores; `refit=True` refits the best setting on the whole training set; random searches get a seed.
+- Result: Ridge 0.686 (alpha 1), Random Forest 0.686, HistGB 0.726 (lr 0.069, 800 trees, 31 leaves, min leaf 40, L2 1.0)."""),
+    (16, "top = []", "The 3 best settings of each search with their mean and std CV score and train score."),
+    (18, "tuned_pipes = {", "**4.1 Default vs tuned.** Re-runs the tuned pipelines through the **same** manual CV so the numbers are directly comparable, and shows the R² gain from tuning: Ridge +0.000, RF +0.004, HistGB +0.002. The features limit performance more than the settings."),
+    (21, "fig, axes = plt.subplots(2, 3, figsize=(17, 9))", "**5. Diagnostics.** For each tuned model: actual vs predicted (OOF) with the red perfect-prediction line, and residuals (actual − predicted) vs predicted. Predictions are pulled towards the middle; residuals are centred on 0."),
+    (22, "band = pd.cut(np.expm1(y_train)", "Median absolute % error by value band for each tuned model. HistGB is best or equal in every band, and much better for players above €10M (~42% vs 49–58%)."),
+    (25, "settings = {", "**6.1 Comparison table**: every model and stage with its settings and all metrics, sorted by CV R², saved as `models/task3_cv_comparison.csv`."),
+    (27, "tuned = table.xs(", """
+**6.2 Choose the winner.** The highest mean CV R² among tuned models, but only if its lead is larger than the fold noise (std); otherwise the faster runner-up wins.
+- Result: HistGB, lead 0.039 vs noise 0.007 (about 5×). `best_pipe` is already refitted on all training rows by the search.
+- Plots its OOF predictions and residuals and saves them with `guard.fig` as `12_best_model_oof.png`. `%matplotlib inline` turns notebook plotting back on after guard."""),
+    (30, "ea = train[[", "**7.1 Error analysis (OOF, before the test).** A table with actual and predicted euros and the error per player; the 10 largest log errors: minimum-value players in Argentina/Brazil predicted at €0.4–1M, and expensive players predicted cheaply (Kurt Zouma, Santiago Beltrán)."),
+    (31, "ea[\"ape\"] = ea[\"error_%\"].abs()", "Median % error by league (AUS1 36% … ARG1 65%) and by whether the player has match data (50% without vs 46% with), as bar charts, saved as `13_error_by_league.png`."),
+    (34, "state_path = Path(STATE)", """
+**7.2 The final test, once.**
+- If `test_touches == 0`: load the test split; `predict_once` keeps the predictions; `guard.final_test` checks the fingerprint, scores R², sets `test_touches = 1` and logs the line in `PIPELINE.md`. The predictions are saved immediately to `task3_test_predictions.csv`.
+- Otherwise (any re-run): print the logged line; **no new scoring**.
+- Then all test metrics are computed from the saved predictions and shown next to the CV metrics.
+- Result: test R² 0.733 vs CV 0.726; MAE €1.37M; median error 46.4%."""),
+    (35, "fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))", "Test actual vs predicted and test residuals (from the frozen predictions). They look like the OOF plots, so the CV estimate was honest."),
+    (38, "artifact = MODELS / \"task3_best_pipeline.joblib\"", """
+**7.3 Save.** `joblib.dump` saves the whole fitted pipeline (preprocessing + model) as one file, so training and prediction can never use different steps.
+- The model card (`task3_model_card.json`): model name, settings, features, number of model columns (133), target, reference date, row counts, CV and test metrics, success criteria (R² ≥ 0.70 true, error ≤ 40% false), library versions, date.
+- `as_plain` converts numpy numbers to plain floats so JSON can store them."""),
+    (40, "loaded = joblib.load(artifact)", """
+**7.4 Reload check.** The reloaded file gives identical predictions. A hand-made new player (24-year-old Premier League striker, 12 goals in 2,800 minutes) gets about €34M. Five training players are shown with actual vs predicted (Ronaldo €10M vs €2.3M: fame is not a feature)."""),
+]
+
+NB["task4_reliability_explainability"] = [
+    (1, "import warnings", """
+**Setup.** Imports (with `shap`), the model card (features and tuned settings), **only the training split**, the saved Task 3 pipeline and Task 2 preprocessor. `CV` = the same 5 folds as Task 3. `eur` = `expm1` (log → euros)."""),
+    (3, "def make_pipe(**params):", """
+**1.1 OOF predictions of the chosen model.** Rebuilds the tuned HistGB pipeline and, for each fold, fits on 4 folds and predicts the 5th. `res` = actual − OOF prediction (the honest errors).
+- R² computed by hand (1 − sum of squared errors ÷ total variation) = 0.726, the same as Task 3."""),
+    (5, "ALPHA = 0.20", """
+**1.2 Three 80% interval methods**, each measured honestly (built without the fold it is scored on):
+- **A, quantile models**: two extra HistGB models with `loss="quantile"` predict the 10th and 90th percentiles.
+- **B, conformal**: q = the 80% quantile of |OOF error| of the **other** folds; interval = prediction ± q.
+- **C, CQR**: `score` = how far the true value falls outside A's interval (negative = inside); c = its 80% quantile on the other folds; A's bounds are widened by c.
+- `interval_report()`: coverage (% inside), % below, % above, median width as a factor (high ÷ low) and in euros.
+- Result: A 73.8% (too narrow), B 80.0%, C 80.0%."""),
+    (8, "y = y_train.values", "**1.3 Conditional coverage**: coverage and width of A, B and C by value band and by match data. B stays 73–84% in every band (84% for stars); A and C fail for expensive players (C only 43% above €50M)."),
+    (9, "fig, axes = plt.subplots(1, 2, figsize=(14, 4.8))", "Bar chart of coverage by band with the 77–83% goal shaded, and 400 players' B intervals (vertical lines) with actual values (green inside, red outside). Saved as `13_interval_coverage.png`."),
+    (12, "cal = pd.DataFrame(", """
+**1.4 Calibration.**
+- Point calibration: players are split into 10 groups (deciles) by predicted value; in each group mean predicted vs mean actual log value. All within 0.05 log (~5%).
+- Interval calibration: for promised levels 50–95%, the real share of players inside the conformal interval (again built from the other folds). Promised = delivered.
+- Both plots are saved as `13_calibration.png`."""),
+    (15, "q_conformal = float(", """
+**1.5 Save the chosen method (B).** q = the 80% quantile of all 14,723 |OOF errors| = 1.016 log → factor e^1.016 = 2.76. The interval card stores q, the factor, how to use it, the coverage overall and per band, and the other methods' coverage.
+- Demo: 5 players with low, predicted, high and actual value (Milner €457k, range €165k–€1.26M, actual €500k inside)."""),
+    (18, "prep, model = best_pipe.named_steps", """
+**2.1 SHAP setup.**
+- Splits the pipeline into preprocessing and model; gets the 133 column names.
+- `owner()`: which of the 26 features each column belongs to (longest matching name wins).
+- Picks 3,000 random training players (seeded), preprocesses them and runs `shap.TreeExplainer` (exact for trees).
+- Sums the one-hot columns back into the 26 features. Check: start value + pushes = prediction (max gap 2e-13).
+- Start value = 13.471 log = €0.71M (the average prediction)."""),
+    (20, "importance = grouped.abs().mean()", "**2.2 Global importance**: the mean absolute push per feature as bars, saved as `13_shap_global.png`, and each feature's share of all pushes: league 14.1%, age 11.9%, minutes 11.5%, contract 10.8%, games 10.2%."),
+    (22, "plt.figure()", "**Beeswarm plot** of the 15 strongest model columns: each dot is a player; left/right = pushes value down/up; colour = the feature's own value (red high, blue low)."),
+    (25, "show = [\"age\"", "**2.3 Dependence plots**: real feature value (x) vs its push (y) for age, contract months, caps, minutes, goals per 90 and height. Age is an upside-down U (peak 26–29), contract a staircase up, height almost flat."),
+    (28, "league_push = grouped[", "**2.4 Domain check**: mean push per league (GB1 +0.85 highest; DK1, UKR1, SC1 lowest), per position (goalkeeper −0.28) and per age band (+0.27 at 26–29, −0.67 after 32)."),
+    (31, "oof_s = oof_point[pick]", """
+**2.5 Local explanations (waterfalls)** for 3 players chosen automatically: the **star** (highest prediction: Mbappé), a **typical** player (closest to the median prediction: Köbbing) and the **worst miss** (largest OOF error: Santiago Beltrán).
+- `waterfall()` builds a `shap.Explanation` for one player and draws the start value, the 10 biggest pushes and the final prediction."""),
+    (34, "err = np.abs(", "**2.6 The 10 worst OOF predictions** with the two features that pushed each one most. 9 of 10 have no match data; most are young players under-valued."),
+    (37, "g = train[[", """
+**2.7 Bias check.** For all 14,723 OOF predictions: signed % error (+ = model too high), absolute % error, inside the interval or not, real value.
+- `bias_table()`: per league or nationality (≥ 100 players): count, median signed error, median absolute error, coverage, median value, and a flag when the median signed error is beyond ±20%.
+- Bar charts with the ±20% lines, saved as `13_bias_league_nationality.png`. Result: no group flagged (leagues −11% to +15%, nationalities −13% to +19%)."""),
+    (39, "importance_out = (", "Saves the SHAP importance shares and the two bias tables to `models/` (the app's \"How the model works\" tab reads them)."),
+]

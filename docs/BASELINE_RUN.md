@@ -1,5 +1,7 @@
 # Baseline run: the original notebooks on our laptop (Day 1)
 
+> The original notebooks, data files, model and Flask files now live in `original_project/` (moved 2026-12-05). Paths below are the ones used on the day of the run.
+
 **Goal:** prove the original project runs unchanged before we change anything. These numbers are the "before" column for the report.
 
 | | |

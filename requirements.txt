@@ -1,5 +1,5 @@
 ﻿# Project B - clean dependency list (replaces the original pip freeze,
-# kept as requirements-original-freeze.txt). Versions get pinned after the first
+# kept as original_project/requirements-original-freeze.txt). Versions get pinned after the first
 # successful install so training and the Streamlit app use identical versions.
 pandas
 numpy

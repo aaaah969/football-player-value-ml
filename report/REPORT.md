@@ -403,7 +403,7 @@ The full change log, one row per edit, is in `WHAT_WE_CHANGED.md`.
 
 | Area | Original | Our version |
 |---|---|---|
-| Code structure | 8 notebooks | 4 course-task notebooks, plus `src/` modules (`data`, `features`, `train`, `evaluate`), plus `scripts/run_all.py` (rebuilds everything from raw CSVs in ~100 s), 24 pytest tests and CI on every push |
+| Code structure | 8 notebooks (kept in `original_project/`) | 4 course-task notebooks, plus `src/` modules (`data`, `features`, `train`, `evaluate`), plus `scripts/run_all.py` (rebuilds everything from raw CSVs in ~100 s), 24 pytest tests and CI on every push |
 | Test-set usage | scored in notebooks 04, 06 and 07; the tuned model was chosen partly by looking at it | **used once**, after model choice by CV. Locked with a fingerprint by `guard.split` / `guard.final_test` (`test_touches = 1`, checked by a test) |
 | Leakage | height imputed on all rows (test included) | every learned step (medians, scaling, rare categories) is fitted on training folds only; the career-peak leak column is proven and dropped |
 | Cleaning evidence | partial | a before/after count and a reason for every rule (§3); outlier treatments compared |
@@ -413,7 +413,7 @@ The full change log, one row per edit, is in `WHAT_WE_CHANGED.md`.
 | Explainability | none | SHAP global, beeswarm, dependence and local waterfalls; domain comparison; bias by league and nationality |
 | App | Flask `app.py` referenced but missing from the repo | live Streamlit app with input validation, range and plain-language SHAP; logic tested |
 | Documentation | README | README, model card (`docs/MODEL_CARD.md`), pipeline record with dated gate approvals (`ml_pipeline/PIPELINE.md`), change log |
-| Requirements | full 100-package `pip freeze` | short `requirements.txt` + exact `requirements-lock.txt` (installed by CI) + pinned `app/requirements.txt`; the original freeze kept as `requirements-original-freeze.txt` |
+| Requirements | full 100-package `pip freeze` | short `requirements.txt` + exact `requirements-lock.txt` (installed by CI) + pinned `app/requirements.txt`; the original freeze kept as `original_project/requirements-original-freeze.txt` |
 
 ## 12. Team contributions
 | Member | Role | Main contributions |

@@ -1,0 +1,133 @@
+# START HERE – guide to every file in this project
+
+**Project:** predict a football player's Transfermarkt market value from his profile and his last 12 months of matches. Every estimate comes with an honest 80% range and a plain-language explanation.
+
+- **Live app:** https://football-player-value-ml.streamlit.app
+- **Result:** test R² **0.733**, scored once. The typical error is about 46%.
+
+The files are grouped from **most important (1)** to **least important (8)**. Someone new should read group 1 and open the app first, then follow the groups in order.
+
+**Visual walkthrough of every piece of code:** open [`docs/CODE_EXPLAINED.html`](docs/CODE_EXPLAINED.html) in a browser. It shows each piece of code with its explanation next to it.
+
+---
+
+## 1 · Read first: the whole story in 4 places
+
+| File | What it is | Why it matters |
+|---|---|---|
+| [`README.md`](README.md) | project overview, results, how to run | the front page of the repo |
+| [`report/REPORT.md`](report/REPORT.md) | **the final course report** (12 sections) | what gets graded; every number points to its source |
+| [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | one page on the model: use, data, scores, limits, fairness | the quickest summary of the model |
+| the live app (link above) | the finished product | shows the model working |
+
+## 2 · Our core work: the 4 course notebooks, in this order
+
+| File | Course task | What happens inside |
+|---|---|---|
+| [`notebooks/task1_data_cleaning_eda.ipynb`](notebooks/task1_data_cleaning_eda.ipynb) | Task 1 | load 50,149 players → keep 18,404 active players with a value → clean them (8 impossible heights, missing caps and league, leak column dropped) → treat outliers (log target) → EDA |
+| [`notebooks/task2_features_preprocessing.ipynb`](notebooks/task2_features_preprocessing.ipynb) | Task 2 | 26 features (age, contract, last-12-month form) → 80/20 split with the test set **locked** → preprocessing learned on train only (26 features → 133 columns) |
+| [`notebooks/task3_model_comparison.ipynb`](notebooks/task3_model_comparison.ipynb) | Task 3 | dummy, Ridge, Random Forest, HistGB: defaults → 5-fold CV → tuning → winner (HistGB) → **the single test run** (R² 0.733) → save and reload |
+| [`notebooks/task4_reliability_explainability.ipynb`](notebooks/task4_reliability_explainability.ipynb) | Task 4 | 80% ranges (3 methods; conformal chosen) → calibration → SHAP (global, dependence, waterfalls) → bias check by league and nationality |
+
+## 3 · The product: the trained model and the app
+
+| File | What it is | Why it matters |
+|---|---|---|
+| `models/task3_best_pipeline.joblib` | **the trained model**: preprocessing and HistGB in one file (0.6 MB) | everything that predicts loads this file |
+| `models/task3_model_card.json` | settings, feature list, CV and test scores (machine-readable) | the app and the tests read it |
+| `models/task4_interval_card.json` | the 80% range rule: q = 1.016 log → prediction ÷/× 2.76 | the range shown in the app |
+| `models/app_schema.json` | input limits and category lists, taken from the training split | the app validates inputs with it (made by `scripts/build_app_schema.py`) |
+| [`app/streamlit_app.py`](app/streamlit_app.py) | the web page: tab 1 makes an estimate, tab 2 explains how the model works | the user interface |
+| [`app/predictor.py`](app/predictor.py) | all app logic: loading, validation, features, prediction, SHAP, plain-language reasons | kept outside Streamlit so it can be tested |
+| `app/requirements.txt` | pinned libraries for Streamlit Cloud | the live app installs exactly these |
+
+## 4 · Proof: why the results can be trusted
+
+| File | What it is | Why it matters |
+|---|---|---|
+| [`ml_pipeline/PIPELINE.md`](ml_pipeline/PIPELINE.md) | the 16-step record: results of each step, the problem contract, model rationale, dated gate approvals A–D, figure notes, the final-test log line, the monitoring plan | shows that every step was done in order and approved |
+| `ml_pipeline/guard.py` | helper that splits the data, **locks the test set** (fingerprint) and refuses a second test run | the technical guarantee that the test set was used once |
+| `ml_pipeline/.guard_state.json` | the lock itself: test fingerprint and `test_touches = 1` | ⚠️ **never edit or delete it; never run `guard.split` again** (that would reset the lock) |
+| `ml_pipeline/data_profile.json` | an automatic profile of the raw data (types, missing values, leakage suspects) | the evidence for step 1 |
+| `ml_pipeline/figures/*.png` | 11 key figures (missing values, target, correlations, split, model fit, error by league, intervals, calibration, SHAP, bias) | each one is explained in `PIPELINE.md` → Figures |
+| [`src/`](src/) `config.py` · `data.py` · `features.py` · `train.py` · `evaluate.py` | the notebooks rewritten as clean Python modules | reproducible code; `evaluate.py` is the only code that reads the test set |
+| [`scripts/run_all.py`](scripts/run_all.py) | rebuilds everything from the raw CSVs in about 100 s and proves the split is the frozen one | one command to reproduce the project |
+| `tests/test_src.py` (7 tests) · `tests/test_predictor.py` (17 tests) | automatic checks: the modules reproduce the notebooks; the app logic and validation are right; the test set is never touched again | `pytest` → 24 pass |
+| `.github/workflows/smoke-test.yml` | GitHub CI: installs the lock file, runs the smoke test and the 24 tests on every push | proves it works on a clean machine |
+| [`scripts/smoke_test.py`](scripts/smoke_test.py) | quick check: libraries import and the data files load | first thing to run after installing |
+
+## 5 · Data
+
+| File | What it is |
+|---|---|
+| `data/players.csv` | **raw input**: 50,149 players × 26 columns (Transfermarkt, CC0) |
+| `data/processed/players_task1_clean.csv` | Task 1 output: 18,404 players × 15 clean columns |
+| `data/processed/task2_train.csv` · `task2_test.csv` | Task 2 output: the frozen 80/20 split (14,723 / 3,681), 26 features + target |
+| `data/processed/task2_train_processed.csv` · `task2_test_processed.csv` | the same rows after preprocessing (133 columns), for inspection only |
+| `data/appearances.csv` (+ `player_valuations`, `clubs`, `games`) | large tables, **not in git** (git-ignored). Download them as described in the README. Only `appearances.csv` is used (last-12-month form) |
+
+## 6 · Supporting result tables (`models/`)
+
+| File | Content |
+|---|---|
+| `task2_preprocessor.joblib` · `task2_feature_info.json` | the fitted Task 2 preprocessor and the feature list by type |
+| `task3_cv_comparison.csv` | the model comparison table (CV R², gap, MAE, error %, time) |
+| `task3_test_predictions.csv` | predictions from the single test run (saved so it is never scored again) |
+| `task4_shap_global.csv` · `task4_bias_by_league.csv` · `task4_bias_by_country.csv` | SHAP importance and the bias tables |
+| `report_feature_ablation.csv` | report §5: profile only vs + match counts vs all 26 features (made by `scripts/feature_ablation.py`) |
+| `src_cv_results.csv` | the same CV table produced by `src/train.py` (matches the notebook) |
+
+## 7 · Project management and setup
+
+| File | What it is |
+|---|---|
+| [`WHAT_WE_CHANGED.md`](WHAT_WE_CHANGED.md) | every change we made, with date, reason and owner; answers "what did *you* do?" in the viva |
+| `docs/CODE_EXPLAINED.html` · `docs/code_explainer/` | the code-explainer page and its builder (`python docs/code_explainer/build.py` rebuilds it after code changes) |
+| `docs/BASELINE_RUN.md` | day 1: the original project re-run unchanged (its numbers reproduce) |
+| `docs/PROJECT_PLAN.md` | the team plan, schedule and viva questions (written before the work, so some paths are old) |
+| `CONTRIBUTING.md`, `.github/` templates | team rules: branches, commit style, PR checklist |
+| `requirements.txt` · `requirements-lock.txt` | short library list · exact tested versions (CI installs this one) |
+| `LICENSE` | MIT; the original notice is kept and our modifications line added |
+| `.gitignore` · `.gitattributes` | what git skips (large data, `.venv`) · line-ending rules |
+
+## 8 · `original_project/`: the project we built on (reference only)
+
+The original 8 notebooks, its cleaned data, its downloaded model, its Flask front end, README and pip freeze.
+**Not used by anything we run.** Kept for credit and for the before/after comparison.
+See [`original_project/README.md`](original_project/README.md).
+
+---
+
+## How the files connect
+
+```
+data/players.csv + data/appearances.csv
+   │  task1 notebook / src/data.py           (scope, clean)
+   ▼
+data/processed/players_task1_clean.csv
+   │  task2 notebook / src/features.py       (26 features, locked 80/20 split)
+   ▼
+data/processed/task2_train.csv | task2_test.csv (locked by ml_pipeline/guard.py)
+   │  task3 notebook / src/train.py          (CV on train only, pick HistGB)
+   ▼
+models/task3_best_pipeline.joblib ──► task3 / src/evaluate.py: test once → R² 0.733
+   │  task4 notebook                         (OOF ranges + SHAP + bias)
+   ▼
+models/task4_interval_card.json + models/app_schema.json
+   │
+   ▼
+app/predictor.py + app/streamlit_app.py ──► https://football-player-value-ml.streamlit.app
+```
+
+## Sending this project to someone
+
+- **Best:** send the GitHub link https://github.com/aaaah969/football-player-value-ml. They get everything except the large tables and `.venv`.
+- **As a zip:** zip the `project-B-ml` folder **without** `.venv/` (about 1 GB, rebuilt by the install step) and without `data/raw_download/`.
+- **To run it:**
+  ```powershell
+  py -3.11 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+  .\.venv\Scripts\python.exe scripts\smoke_test.py
+  .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
+  ```
+  `scripts/run_all.py` also needs `data/appearances.csv` (see README → "Get the large tables").
