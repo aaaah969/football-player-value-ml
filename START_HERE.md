@@ -2,23 +2,28 @@
 
 **Project:** predict a football player's Transfermarkt market value from his profile and his last 12 months of matches. Every estimate comes with an honest 80% range and a plain-language explanation.
 
-- **Live app:** https://football-player-value-ml.streamlit.app
-- **Result:** test R² **0.733**, scored once. The typical error is about 46%.
+- **Live app:** https://football-player-value-ml.streamlit.app (opens on **Fair value check**; **Estimate a value** is at `/estimate`)
+- **Graded model (iteration 1):** test R² **0.733**, scored once; typical error about 46%.
+- **Upgrade (iteration 3):** trained on 2022–2025, tested once on 2026: typical error **25.2%**, R² **0.876** (copying last year's value: 33.3%).
 
-The files are grouped from **most important (1)** to **least important (8)**. Someone new should read group 1 and open the app first, then follow the groups in order.
+The files are grouped from **most important (1)** to **least important (9)**. Someone new should read group 1 and open the app first, then follow the groups in order.
 
-**New to the team? Read [`docs/TEAM_BRIEFING.md`](docs/TEAM_BRIEFING.md) first.** It is the whole story in one file: steps, errors and fixes, what made the model better, current status, a decision log and 30 key viva questions. Update it after every new step or decision.
+**New to the team? Open [`docs/TEAM_HANDBOOK.pdf`](docs/TEAM_HANDBOOK.pdf)**: the whole project in one PDF (story, definitions, every figure, app screenshots and all the code). Then keep [`docs/TEAM_BRIEFING.md`](docs/TEAM_BRIEFING.md) up to date.
+All docs are listed in [`docs/README.md`](docs/README.md).
+
+**The briefing ([`docs/TEAM_BRIEFING.md`](docs/TEAM_BRIEFING.md))** It is the whole story in one file: steps, errors and fixes, what made the model better, current status, a decision log and 30 key viva questions. Update it after every new step or decision.
 
 **Visual walkthrough of every piece of code:** open [`docs/CODE_EXPLAINED.html`](docs/CODE_EXPLAINED.html) in a browser. It shows each piece of code with its explanation next to it. Its last section, **Viva prep**, has the numbers to know, 11 comparison tables (why each algorithm and method was chosen) and 94 practice questions with model answers.
 
 ---
 
-## 1 · Read first: the whole story in 4 places
+## 1 · Read first: the whole story in 5 places
 
 | File | What it is | Why it matters |
 |---|---|---|
 | [`README.md`](README.md) | project overview, results, how to run | the front page of the repo |
-| [`report/REPORT.md`](report/REPORT.md) | **the final course report** (12 sections) | what gets graded; every number points to its source |
+| [`docs/TEAM_HANDBOOK.pdf`](docs/TEAM_HANDBOOK.pdf) | **everything in one PDF** for the team | made by `docs/team_handbook/build_handbook.py` from the Markdown files, figures and code |
+| [`report/REPORT.md`](report/REPORT.md) | **the final course report** (13 sections; §13 = upgrade; screenshots in `report/screenshots/`) | what gets graded; every number points to its source |
 | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | one page on the model: use, data, scores, limits, fairness | the quickest summary of the model |
 | the live app (link above) | the finished product | shows the model working |
 
@@ -48,7 +53,19 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `.streamlit/config.toml` | the app's theme (Barlow font, light and dark) | look and feel of both pages |
 | `app/requirements.txt` | pinned libraries for Streamlit Cloud | the live app installs exactly these |
 
-## 4 · Proof: why the results can be trusted
+## 4 · The upgrade: iterations 2 and 3 (after the graded work)
+
+| File | What it is | Why it matters |
+|---|---|---|
+| [`docs/history/UPGRADE_PLAN.md`](docs/history/UPGRADE_PLAN.md) | weaknesses of the graded model and the experiments that found what helps (value history) | why an upgrade was started |
+| [`ml_pipeline/iteration2/PIPELINE.md`](ml_pipeline/iteration2/PIPELINE.md) + `it2_*.py` + `figures/` | iteration 2: new inputs on 2026 data, 5-fold CV | **information only** (its CV included the old test players) |
+| [`ml_pipeline/iteration3/PIPELINE.md`](ml_pipeline/iteration3/PIPELINE.md) + `it3_01…06_*.py` + `figures/` | iteration 3: yearly snapshots 2022–2026, forward-in-time folds, LightGBM, 2026 tested once | **the honest upgrade result** (25.2%, R² 0.876) |
+| `ml_pipeline/iteration3/.guard_state.json` | the iteration-3 test lock (`test_touches = 1`) | ⚠️ never edit; never re-score 2026 |
+| [`src/features_v2.py`](src/features_v2.py) · [`src/features_v3.py`](src/features_v3.py) · [`src/ranges_v3.py`](src/ranges_v3.py) | value history (≥ 365 days old), club strength, multi-year form; the iteration-3 80% range | the new inputs; tests check the 365-day rule |
+| `models/it3_lightgbm.txt` · `it3_spread.txt` · `it3_test_predictions.csv` · `it3_test_results.json` | the iteration-3 model, its range model, the saved one-time 2026 predictions and scores | the app's Fair value check page is built from these |
+| `models/it2_*.csv` · `models/it3_*.csv` · `models/upgrade_*.csv` | comparison, search, error and range tables | sources for report §13 |
+
+## 5 · Proof: why the results can be trusted
 
 | File | What it is | Why it matters |
 |---|---|---|
@@ -60,10 +77,10 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | [`src/`](src/) `config.py` · `data.py` · `features.py` · `train.py` · `evaluate.py` | the notebooks rewritten as clean Python modules | reproducible code; `evaluate.py` is the only code that reads the test set |
 | [`scripts/run_all.py`](scripts/run_all.py) | rebuilds everything from the raw CSVs in about 100 s and proves the split is the frozen one | one command to reproduce the project |
 | `tests/test_src.py` (7) · `test_predictor.py` (17) · `test_fair_value.py` (17) · `test_features_v2.py` (4) · `test_features_v3.py` (3) | automatic checks: the modules reproduce the notebooks; the app logic and validation are right; the fair-value tables match the one-time 2026 test; the test set is never touched again | `pytest` → 48 pass |
-| `.github/workflows/smoke-test.yml` | GitHub CI: installs the lock file, runs the smoke test and the 24 tests on every push | proves it works on a clean machine |
+| `.github/workflows/smoke-test.yml` | GitHub CI: installs the lock file, runs the smoke test and all tests (`pytest tests`) on every push | proves it works on a clean machine |
 | [`scripts/smoke_test.py`](scripts/smoke_test.py) | quick check: libraries import and the data files load | first thing to run after installing |
 
-## 5 · Data
+## 6 · Data
 
 | File | What it is |
 |---|---|
@@ -73,7 +90,7 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `data/processed/task2_train_processed.csv` · `task2_test_processed.csv` | the same rows after preprocessing (133 columns), for inspection only |
 | `data/appearances.csv` (+ `player_valuations`, `clubs`, `games`) | large tables, **not in git** (git-ignored). Download them as described in the README. Only `appearances.csv` is used (last-12-month form) |
 
-## 6 · Supporting result tables (`models/`)
+## 7 · Supporting result tables (`models/`)
 
 | File | Content |
 |---|---|
@@ -84,20 +101,21 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `report_feature_ablation.csv` | report §5: profile only vs + match counts vs all 26 features (made by `scripts/feature_ablation.py`) |
 | `src_cv_results.csv` | the same CV table produced by `src/train.py` (matches the notebook) |
 
-## 7 · Project management and setup
+## 8 · Project management and setup
 
 | File | What it is |
 |---|---|
 | [`WHAT_WE_CHANGED.md`](WHAT_WE_CHANGED.md) | every change we made, with date, reason and owner; answers "what did *you* do?" in the viva |
 | `docs/CODE_EXPLAINED.html` · `docs/code_explainer/` | the code-explainer page and its builder (`python docs/code_explainer/build.py` rebuilds it after code changes) |
-| `docs/BASELINE_RUN.md` | day 1: the original project re-run unchanged (its numbers reproduce) |
-| `docs/PROJECT_PLAN.md` | the team plan, schedule and viva questions (written before the work, so some paths are old) |
+| `docs/README.md` | index of every document, by reader |
+| `docs/history/BASELINE_RUN.md` | day 1: the original project re-run unchanged (its numbers reproduce) |
+| `docs/history/PROJECT_PLAN.md` | the team plan, schedule and viva questions (written before the work, so some paths are old) |
 | `CONTRIBUTING.md`, `.github/` templates | team rules: branches, commit style, PR checklist |
 | `requirements.txt` · `requirements-lock.txt` | short library list · exact tested versions (CI installs this one) |
 | `LICENSE` | MIT; the original notice is kept and our modifications line added |
 | `.gitignore` · `.gitattributes` | what git skips (large data, `.venv`) · line-ending rules |
 
-## 8 · `original_project/`: the project we built on (reference only)
+## 9 · `original_project/`: the project we built on (reference only)
 
 The original 8 notebooks, its cleaned data, its downloaded model, its Flask front end, README and pip freeze.
 **Not used by anything we run.** Kept for credit and for the before/after comparison.

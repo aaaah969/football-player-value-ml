@@ -31,7 +31,8 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 | **Users** | Scouts and club analysts looking for over- and under-priced players |
 | **Success criteria** | R² (log) ≥ 0.70 · median absolute % error ≤ 40% · 80% interval coverage within 77–83% *(to be confirmed by the team)* |
 
-> 🚧 **Status: in development (10-day sprint, started 2 Dec 2026).** Results are added as they are produced. The test set is evaluated **once**, at the end.
+> ✅ **Status (6 Dec 2026): complete and live.** The graded model (iteration 1) and an honest upgrade (iteration 3, tested once on 2026) are both in the app.
+> **Team handbook (PDF, everything in one file):** [`docs/TEAM_HANDBOOK.pdf`](docs/TEAM_HANDBOOK.pdf) · briefing: [`docs/TEAM_BRIEFING.md`](docs/TEAM_BRIEFING.md)
 
 ## ✨ Features
 
@@ -43,7 +44,9 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 | 🤖 | Ridge vs Random Forest vs HistGradientBoosting: default → CV → tuned; test set used once | ✅ Task 3 notebook |
 | 📏 | 80% prediction ranges with a measured coverage check (conformal, 80.0% out-of-fold) | ✅ Task 4 notebook |
 | 🔍 | SHAP: global importance, local waterfalls, bias by league and nationality | ✅ Task 4 notebook |
-| 🖥️ | Streamlit app with input validation, ranges and SHAP explanations | ✅ [live](https://football-player-value-ml.streamlit.app) |
+| 🖥️ | Streamlit app, page **Estimate a value**: input validation, ranges and SHAP explanations | ✅ [live](https://football-player-value-ml.streamlit.app/estimate) |
+| ⚖️ | Page **Fair value check** (opening page): every 2026 Transfermarkt value vs the iteration-3 fair value, 80% range, verdict, reasons, value history | ✅ [live](https://football-player-value-ml.streamlit.app) |
+| 🚀 | Upgrade: value history, club strength, multi-year form; yearly snapshots 2022–2026; LightGBM; tested once on 2026 | ✅ `ml_pipeline/iteration3/` |
 | 🧪 | Environment smoke test + CI on every push | ✅ done |
 
 ## 🏗️ Pipeline
@@ -54,7 +57,7 @@ flowchart LR
     B --> C[Feature engineering<br/>12-month performance,<br/>contract, minutes share]
     C --> D{Split once}
     D -->|train| E[CV model selection<br/>Ridge · RF · HistGB]
-    E --> F[Tuned model +<br/>P10/P90 models]
+    E --> F[Tuned HistGB +<br/>conformal 80% range]
     F --> G[SHAP<br/>explanations]
     D -->|test, used once| H[Final evaluation]
     F --> H
@@ -70,17 +73,20 @@ New here? Read **[START_HERE.md](START_HERE.md)** first: every file, why it matt
 football-player-value-ml/
 ├── START_HERE.md           # guide to every file, ranked by importance
 ├── README.md               # this page
-├── report/REPORT.md        # final course report
+├── report/REPORT.md        # final course report (+ screenshots/)
 ├── notebooks/              # task1–task4 course notebooks (our work)
 ├── src/                    # config, data, features, train, evaluate (the notebooks as modules)
 ├── app/                    # Streamlit app: streamlit_app.py (navigation), app_pages/ (Estimate a value, Fair value check),
 │                           #   predictor.py, fair_value.py, fv_charts.py (tested logic)
 ├── models/                 # trained pipeline, model card, interval card, SHAP/bias tables, app schema
-├── ml_pipeline/            # PIPELINE.md (gates, figures, final test log), guard.py, figures/
+├── ml_pipeline/            # PIPELINE.md (iteration 1: gates, figures, final test log), guard.py, figures/,
+│                           #   iteration2/ and iteration3/ (upgrade: scripts, figures, PIPELINE.md each)
 ├── data/                   # players.csv + processed/ (Task 1–2 outputs) · large tables are git-ignored
-├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py, feature_ablation.py
-├── tests/                  # pytest: src/ reproduces the notebooks, app logic and validation
-├── docs/                   # MODEL_CARD.md, BASELINE_RUN.md, PROJECT_PLAN.md, code explainer page
+├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py, feature_ablation.py,
+│                           #   upgrade_experiments.py, build_fair_value_data.py (app data for Fair value check)
+├── tests/                  # pytest (48): src/ reproduces the notebooks, app logic, fair-value tables, v2/v3 features
+├── docs/                   # TEAM_HANDBOOK.pdf, TEAM_BRIEFING.md, MODEL_CARD.md, CODE_EXPLAINED.html (+ builders),
+│                           #   history/ (PROJECT_PLAN, BASELINE_RUN, UPGRADE_PLAN) · index: docs/README.md
 ├── original_project/       # the project we built on, kept for credit and comparison (not used by our pipeline)
 ├── WHAT_WE_CHANGED.md      # every change we made vs the original
 └── requirements*.txt       # short list · exact lock file (CI) · app/requirements.txt for Streamlit Cloud
@@ -101,9 +107,8 @@ On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
 
 Rebuild everything, run the tests, start the app:
 ```powershell
-.\.venv\Scripts\python.exe scripts
-un_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
-.\.venv\Scripts\python.exe -m pytest tests -q         # 24 tests
+.\.venv\Scripts\python.exe scriptsun_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
+.\.venv\Scripts\python.exe -m pytest tests -q         # 48 tests
 .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
 ```
 `run_all.py` needs `data/appearances.csv` (see below). The test set is never scored a second time:
@@ -148,7 +153,17 @@ Alternatively, download them from [Kaggle](https://www.kaggle.com/datasets/david
 | Top SHAP drivers | league 14%, age 12%, minutes 11.5%, contract months left 11%, games 10% |
 | Bias check | no league or nationality beyond ±20% median error |
 
-Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%). Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`original_project/README_ORIGINAL.md`](original_project/README_ORIGINAL.md#results).
+Success criteria: R² ≥ 0.70 ✅ met; median % error ≤ 40% ❌ not met (46%).
+
+**Upgrade – iteration 3 (honest temporal test).** Yearly snapshots on 12 June; LightGBM trained on 2022–2025 (96,932 rows), chosen on forward-in-time folds, and scored **once** on the whole 2026 snapshot (19,364 players):
+
+| 2026 test | Iteration 3 (LightGBM) | Copy last year's value |
+|---|---|---|
+| Median abs % error | **25.2%** | 33.3% |
+| R² (log value) | **0.876** | 0.737 |
+| 80% range coverage | **78.7%** (77.9–78.8% per player type) | – |
+
+All iteration-3 goals met (error ≤ 30%, R² ≥ 0.85, beats copy, range 75–85% overall and per player type). Record: `ml_pipeline/iteration3/PIPELINE.md`, report §13. Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md), `notebooks/task3_model_comparison.ipynb`, `notebooks/task4_reliability_explainability.ipynb`, `ml_pipeline/PIPELINE.md`. The original project's results are in [`original_project/README_ORIGINAL.md`](original_project/README_ORIGINAL.md#results).
 
 ## 👥 Team
 

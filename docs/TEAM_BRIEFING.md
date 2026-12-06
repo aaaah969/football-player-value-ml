@@ -1,7 +1,9 @@
 # Team briefing – Project B: Football Player Market Value (ML)
 
 > **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
-> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 2 (iteration 3 tested)
+> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 3 (iteration 3 live in the app as "Fair value check"; team handbook PDF)
+>
+> **Prefer one file?** [`docs/TEAM_HANDBOOK.pdf`](TEAM_HANDBOOK.pdf) contains this briefing plus definitions, every figure, app screenshots and all the code.
 
 ---
 
@@ -33,10 +35,10 @@ Rule: **never delete old rows.** If something was wrong, add a new row that corr
 
 ## 1. The project in one paragraph
 
-We predict a football player's **market value in euros** (a **regression** task) from public Transfermarkt data: profile (age, position, height, foot, nationality), league, contract, international caps, and the last 12 months of matches (games, minutes, goals, assists, cards). The model also gives an **80% value range** ("between €X and €Y") and a **SHAP explanation** ("league pushed the price up ×1.8, age pushed it down …"). It is live as a **Streamlit app**. Users: scouts, club recruitment staff, agents, analysts.
+We predict a football player's **market value in euros** (a **regression** task) from public Transfermarkt data: profile (age, position, height, foot, nationality), league, contract, international caps, and the last 12 months of matches (games, minutes, goals, assists, cards). The model also gives an **80% value range** ("between €X and €Y") and a **SHAP explanation** ("league pushed the price up ×1.8, age pushed it down …"). It is live as a **Streamlit app** with two pages: **Fair value check** (the opening page: the upgraded iteration-3 model's fair value and 80% range for all 19,364 players valued in 2026, next to Transfermarkt's number) and **Estimate a value** (the graded iteration-1 model for any existing or invented player). Users: scouts, club recruitment staff, agents, analysts.
 
 - Repo: https://github.com/aaaah969/football-player-value-ml (public)
-- Live app: https://football-player-value-ml.streamlit.app (every push to `main` redeploys it)
+- Live app: https://football-player-value-ml.streamlit.app (opens on Fair value check; `/estimate` = Estimate a value; every push to `main` redeploys it)
 - Data: Kaggle `davidcariboo/player-scores` (= `dcaribou/transfermarkt-datasets`), snapshot to 2026-06-12
 - Base project we started from: `Anubhav1989/football-player-market-value-prediction` (MIT licence, credited)
 
@@ -50,12 +52,17 @@ The full ranked file guide is in **`START_HERE.md`**. The most important parts:
 |---|---|
 | The 4 course notebooks (the graded work) | `notebooks/task1_…` → `task4_…` |
 | Same pipeline as Python modules (re-runnable) | `src/` (`config`, `data`, `features`, `train`, `evaluate`) + `scripts/run_all.py` |
-| The app | `app/streamlit_app.py` (screen) + `app/predictor.py` (logic, tested) |
+| The app | `app/streamlit_app.py` (navigation) → `app/app_pages/fair_value_check.py` (opening page) + `app/app_pages/estimate.py`; tested logic in `app/fair_value.py`, `app/fv_charts.py`, `app/predictor.py` |
+| App data for Fair value check | `models/fv_*` (made once by `scripts/build_fair_value_data.py` from the saved 2026 predictions) |
+| **Everything in one PDF** | `docs/TEAM_HANDBOOK.pdf` (rebuild: `python docs/team_handbook/build_handbook.py`) |
+| Index of all docs | `docs/README.md` |
+| App screenshots | `report/screenshots/` |
 | Tests (run in CI on every push) | `tests/` |
-| Step-by-step pipeline record + gate approvals | `ml_pipeline/PIPELINE.md` (iteration 1), `ml_pipeline/iteration2/`, `ml_pipeline/iteration3/` |
+| Step-by-step pipeline record + gate approvals | `ml_pipeline/PIPELINE.md` (iteration 1), `ml_pipeline/iteration2/PIPELINE.md`, `ml_pipeline/iteration3/PIPELINE.md` |
 | Final report | `report/REPORT.md` |
 | Every line of code explained + 94 viva questions | `docs/CODE_EXPLAINED.html` (open in a browser) |
-| Upgrade plan (weaknesses + what to improve) | `docs/UPGRADE_PLAN.md` |
+| Upgrade plan (weaknesses + what to improve) | `docs/history/UPGRADE_PLAN.md` |
+| Older planning docs (team plan, day-1 baseline) | `docs/history/` |
 | Log of every change we made | `WHAT_WE_CHANGED.md` |
 | Original author's files (kept for credit) | `original_project/` |
 
@@ -80,6 +87,10 @@ We followed a strict **16-step ML pipeline** with **4 approval gates (A–D)**. 
 | 2026-12-05 → now | **Upgrade (iterations 2 and 3)** | Found the weaknesses, added value history and club strength, now re-testing honestly on a later year (sections 7–8). |
 | 2026-12-06 | **Iteration 3** – Gates A–C, steps 1–16 | Yearly snapshots 2022–2025, LightGBM chosen on forward-in-time folds, **2026 tested once: median error 25.2%, R² 0.876** (copy last year 33.3%). All goals met. Committed on branch `iteration-3-temporal-test` (not merged). |
 | 2026-12-06 | Docs | Report §13, model card and this briefing updated with the iteration-3 result. |
+| 2026-12-06 | **Step 15 (it3): app view** | New page **Fair value check**: market board (filters, KPIs, scatter, league bars, discount/premium boards), player view (range rail, reasons, value history), "Can you trust it?". Built from the saved 2026 predictions; the reloaded model reproduces them (tolerance 1e-6); 17 new tests (48 in total). Clean-install test without LightGBM passed. |
+| 2026-12-06 | **Merged and live** | With the user's OK, `iteration-3-temporal-test` was fast-forwarded into `main` (`665ba12`); CI passed; the live app shows both pages. |
+| 2026-12-06 | Opening page | Users saw "no difference" because the app still opened on the old page. **Fair value check** became the opening page (`0156fa5`); Estimate a value moved to `/estimate`. |
+| 2026-12-06 | Docs + handbook | Docs tidied (`docs/history/`, `docs/README.md`), app screenshots added to the report, all Markdown files updated, `docs/TEAM_HANDBOOK.pdf` built. |
 
 ---
 
@@ -145,9 +156,24 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 - **SHAP** top drivers: league, age, minutes, contract months left, games.
 - **Bias check:** no league or nationality has a median error beyond ±20%.
 
-### Step 15: The app
+### Step 15: The app – page "Estimate a value" (iteration 1)
 - Pick a real player or invent a "what-if" player. The app checks the inputs, then shows the estimate, the 80% range and the top reasons in plain words.
 - Logic lives in `app/predictor.py` so it can be tested: 17 tests, including "the app rebuilds the training features exactly".
+
+### Step 15 (iteration 3): the app – page "Fair value check" (opening page)
+- **What it answers:** "Is this player's Transfermarkt value in line with what his data says?" For each of the 19,364 players valued in the year to 12 June 2026 it shows the model's **fair value**, the **80% range** and a **verdict**: *below range* (blue), *within range* (gray), *above range* (red).
+- **Three views:** *Market board* (filters by league, position, verdict, age and value; KPIs; scatter of Transfermarkt vs model value; league bars; boards of the biggest discounts and premiums), *Player view* (search, range rail, the six biggest SHAP reasons as ×multipliers, value history since 2018), *Can you trust it?* (test error vs baselines, range coverage per league, limits).
+- **Never re-scores the test:** the page reads only `models/fv_*`, written once from the saved 2026 predictions. The build script first proves that the reloaded model gives the same numbers:
+  ```python
+  # scripts/build_fair_value_data.py
+  booster = lgb.Booster(model_file=str(C.MODELS / "it3_lightgbm.txt"))
+  contrib = booster.predict(X, pred_contrib=True)   # SHAP pushes per feature; last column = base value
+  pred = contrib.sum(axis=1)                        # = the prediction on the log scale
+  saved = pd.read_csv(C.MODELS / "it3_test_predictions.csv")
+  assert np.allclose(pred, saved["pred_log"], atol=1e-6), "model file does not reproduce the 2026 predictions"
+  ```
+- **Ranking the boards:** players are ranked by how far *outside* their range they sit (`outside_factor` = Transfermarkt value ÷ nearest range edge), and only players worth ≥ €1M on either number are listed, so cheap noise does not fill the top.
+- **Light app:** no LightGBM on the server, so a clean install of `app/requirements.txt` is enough (checked in a fresh environment).
 
 ---
 
@@ -177,13 +203,20 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 | E5 | The downloaded tables are a newer snapshot (2026-09-05) than players.csv | Every feature filters dates ≤ 2026-06-12; noted in the report |
 | E6 | Model card said "800 trees" but early stopping stopped at **157** | Listed in `UPGRADE_PLAN.md` to correct; explain this in the viva |
 | E7 | Local Python 3.11 vs Streamlit Cloud Python 3.12 | App has its own pinned `app/requirements.txt`; works on both |
-| E8 | Screenshots of the live app came out blank (headless browser) | Placeholders left in the report; take real screenshots by hand |
+| E8 | Screenshots of the live app came out blank (headless browser) | Placeholders left in the report; take real screenshots by hand. **Fixed in E21.** |
 | E9 | Two wrong facts in the viva notes (RF features per split, number of leagues) | Corrected before publishing: RF default uses all features (tuned: 50%); app offers 32 leagues + "Other" |
 | E10 | **Upgrade, iteration 2:** its CV used all 18,404 players, the 3,681 old test players included | Its numbers are labelled **information only**; iteration 3 re-tests honestly on a later year |
 | E11 | **Test-lock incident (2026-12-06):** an approval line was worded as an "override", so two test-suite runs re-scored the old test set (`test_touches` 1 → 3) | Same frozen model, same R² 0.7335, nothing chosen from it. Line reworded with the user's OK; counter kept as an audit trail. **Say this honestly if asked.** |
 | E12 | Plan was to test on a future data release, but the source **paused updates** (data ends 2026-06-12) | Switched to a temporal holdout: train on 2022–2025, test once on 2026 |
 | E13 | **Iteration 3:** the per-league 80% range did not carry over a year later (2024 → 2025: only 18 of 33 leagues in 75–85%; 10 methods tried, best 19) | Cause: Transfermarkt revalues each league at its own time. Before the test, with the user's OK, the goal became "overall and per player type"; per league is reported only |
 | E14 | The 33-of-33-leagues range from iteration 2 (section 7) was measured on shuffled folds | Forward in time it was 18 of 33 (E13); the iteration-2 claim is information only |
+| E15 | **App:** the value filter crashed (`between()` got one number) | The slider was in single-value mode; range mode needs a `(low, high)` starting value. Fixed and tested |
+| E16 | **App:** money labels read "€1.0M", "€10.0M" | Formatter rewritten (€1M, €2.5M, €45K); tests added |
+| E17 | **App:** "Biggest discounts" was full of €25K players | Rank by distance outside the range, list only players worth ≥ €1M |
+| E18 | Fresh install failed (SSL certificate error, then a timeout) | `--use-feature=truststore` and `--timeout 120 --retries 10` |
+| E19 | The live app was asleep after the push (Streamlit Cloud sleeps idle apps) | Woken from the page; first load takes about a minute |
+| E20 | Users saw **no difference** after going live: the app still opened on the old page, and the new page hid behind a small link (behind **»** on phones) | Made Fair value check the opening page; old `/fair-value` links still work |
+| E21 | Report screenshots | Taken from a local run through Chrome's DevTools protocol; saved in `report/screenshots/` and used in report §9 and the handbook |
 
 ---
 
@@ -198,7 +231,7 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 | Tuning | only +0.002 → the inputs, not the settings, were the limit |
 
 ### Upgrade (iterations 2–3): the real jump came from new **inputs**
-Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
+Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 
 | Change | CV R² | Median error |
 |---|---|---|
@@ -234,12 +267,13 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 | Item | Status |
 |---|---|
 | **Official graded model** | Iteration 1, tuned HistGB, **test R² 0.733**, median error 46.4%. Live in the app. |
-| Report `report/REPORT.md` | Written. Missing: team names, course/instructor, contributions table, 2 app screenshots. |
+| Report `report/REPORT.md` | Written, incl. §13 (upgrade) and 4 app screenshots. Missing: team names, course/instructor, contributions table. |
 | Iteration 2 (upgrade on 2026 data) | Done, but **information only** (CV included the old test players). |
 | **Iteration 3 (honest temporal test)** | **Done.** Gates A–C approved, Gate D wrap-up 2026-12-06. LightGBM trained on 2022–2025, **2026 tested once: median error 25.2%, R² 0.876, range 78.7%** (copy last year 33.3%). Record: `ml_pipeline/iteration3/PIPELINE.md`; report §13. |
 | Iteration 3 success goals (on the 2026 test) | median error ≤ 30% **met**, R² ≥ 0.85 **met**, clearly better than copy-last-year **met**, 80% range 75–85% overall and per player type **met** (goal changed from "every league" before the test, E13) |
-| Iteration-3 code and results | Committed on branch `iteration-3-temporal-test` (commit 870a1b7), **not merged into `main`** (a merge + push redeploys the app). Large tables `data/processed/it3_*.pkl` stay local |
-| Live app | Unchanged (iteration 1). Iteration 3 passed its test; switching needs a new app view (value and match history as inputs) and the team's agreement. |
+| Iteration-3 code and results | **Merged into `main`** (2026-12-06, `665ba12`) with the user's OK; CI passed. Large tables `data/processed/it3_*.pkl` stay local (not in git) |
+| Live app | **Two pages.** Opens on **Fair value check** (iteration 3, saved 2026 predictions); **Estimate a value** (iteration 1) at `/estimate`. Typed-in / what-if estimates still use iteration 1: moving them to iteration 3 needs value and match history as inputs (optional next step). |
+| Team handbook | `docs/TEAM_HANDBOOK.pdf` – everything in one file; rebuild after doc changes |
 
 ---
 
@@ -265,6 +299,10 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 | 2026-12-06 | 80% range goal: overall + per player type (per league reported only) | Per league cannot hold a year later (E13); changed before any look at 2026 | user |
 | 2026-12-06 | 2026 test scored once: 25.2%, R² 0.876, all goals met | Final step 14 | Gate D it3 |
 | 2026-12-06 | Commit iterations 2–3 on a separate branch, no push | `main` push redeploys the live app | user |
+| 2026-12-06 | Build the iteration-3 app view from saved predictions, not a live model | No re-scoring of the test; no LightGBM on the server | user |
+| 2026-12-06 | Merge `iteration-3-temporal-test` into `main` and push (redeploys the app) | Iteration 3 passed its test; page checked locally and in a clean install | user |
+| 2026-12-06 | Make Fair value check the opening page | Users did not find the new page | user |
+| 2026-12-06 | Move planning docs to `docs/history/`, add `docs/README.md`, build `docs/TEAM_HANDBOOK.pdf` | One clear place for the team to read everything | user |
 | | _next decision here_ | | |
 
 ---
@@ -320,6 +358,13 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 28c. *You changed a goal. Isn't that cheating?* The per-league range goal was changed **before** anyone looked at 2026, with the user's approval, because development data showed it cannot hold a year later (Transfermarkt revalues leagues at different times). Per-league coverage is still reported (16 of 33).
 28d. *Why not test on a random split again?* The same player appears in several years. A random split would let the model see a player's later value while predicting an earlier one.
 
+**About the app**
+
+30a. *What does the Fair value check page show?* For every player valued in 2026: Transfermarkt's value, the model's fair value, the 80% range and a verdict (below / within / above range), plus the reasons (SHAP) and the value history.
+30b. *Does the app re-run the test?* No. It reads predictions saved once from the single 2026 test; the build script proves the reloaded model reproduces them (tolerance 1e-6). `test_touches` stays 1.
+30c. *Is a player "below range" a bargain?* Not necessarily: a gap is a question, not an answer. Transfermarkt knows things the data lacks (injuries, contract, potential, news after June 2025). By design about 2 in 10 players sit outside their 80% range.
+30d. *Why two pages with two models?* The iteration-3 model needs value and match history as inputs, which a typed-in "what-if" player does not have. So typed-in estimates still use iteration 1, and the 2026 players use iteration 3.
+
 **About engineering**
 
 29. *How can someone re-run everything?* `scripts/run_all.py` rebuilds from the raw CSVs, checks the split is the frozen one, and reproduces CV R² 0.726. CI runs the tests on every push.
@@ -341,3 +386,7 @@ More (94 questions plus comparison tables): open `docs/CODE_EXPLAINED.html` → 
 - **SHAP:** a fair split of one prediction into each feature's push.
 - **Gate:** a stop where the team approves the step before moving on.
 - **Temporal holdout:** train on earlier dates, test on a later date.
+- **Snapshot:** all players valued in the 365 days before 12 June of a year, with their inputs as of that date (iteration 3).
+- **Fair value:** the model's estimate of what a player's data says he is worth.
+- **Verdict:** where Transfermarkt's value sits against the model's 80% range: below, within or above.
+- **Copy-last-year baseline:** predict a player's value as his value a year earlier; the bar any value-history model must beat.

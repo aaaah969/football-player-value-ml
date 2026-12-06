@@ -112,7 +112,7 @@ COMPARISONS = [
       ["Median APE", "%", "46.4%", "typical % error for a typical player; robust to stars"]],
      "R² on the log scale is the selection metric. The euro metrics are what we tell users."),
     ("cmp-original", "Original project vs ours",
-     "Source: `docs/BASELINE_RUN.md`, `WHAT_WE_CHANGED.md`.",
+     "Source: `docs/history/BASELINE_RUN.md`, `WHAT_WE_CHANGED.md`.",
      ["Area", "Original (Anubhav1989)", "Ours"],
      [["Test-set use", "scored in notebooks 04, 06, 07; model picked partly on it", "**once**, locked by fingerprint (`test_touches = 1`)"],
       ["Leakage", "height imputed on all rows (test included)", "every learned step fitted on training folds only"],

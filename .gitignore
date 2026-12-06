@@ -234,3 +234,6 @@ data/processed/it2_table.csv
 data/processed/it3_dev.csv
 data/processed/it3_dev.pkl
 data/processed/it3_test.pkl
+
+# team handbook intermediate files (HTML, browser profile)
+docs/team_handbook/_build/

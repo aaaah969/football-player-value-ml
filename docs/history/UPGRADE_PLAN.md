@@ -4,8 +4,8 @@ Written 2026-12-05. Nothing here changes the model, the app or the locked test s
 All new numbers come from **5-fold CV on the training split only** (14,723 players, same folds as `src/train.py`).
 The test set (`data/processed/task2_test.csv`) was **not read**. `test_touches` is still 1.
 
-- Script: [`scripts/upgrade_experiments.py`](../scripts/upgrade_experiments.py) (about 4 min)
-- Results: [`models/upgrade_experiments.csv`](../models/upgrade_experiments.csv), [`models/upgrade_by_group.csv`](../models/upgrade_by_group.csv)
+- Script: [`scripts/upgrade_experiments.py`](../../scripts/upgrade_experiments.py) (about 4 min)
+- Results: [`models/upgrade_experiments.csv`](../../models/upgrade_experiments.csv), [`models/upgrade_by_group.csv`](../../models/upgrade_by_group.csv)
 
 ## Short answer
 

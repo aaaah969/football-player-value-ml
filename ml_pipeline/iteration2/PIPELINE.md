@@ -1,7 +1,7 @@
 # ML pipeline record – Project B, iteration 2 (upgrade)
 
 Iteration 1 (the graded course model) is recorded in `ml_pipeline/PIPELINE.md` and stays frozen.
-Iteration 2 adds value history, club strength and multi-year form (`docs/UPGRADE_PLAN.md`).
+Iteration 2 adds value history, club strength and multi-year form (`docs/history/UPGRADE_PLAN.md`).
 Old test set (`data/processed/task2_test.csv`, `test_touches` = 1) is retired and never read again.
 New final test = **Test B**, a future Transfermarkt snapshot downloaded only after the model is frozen.
 
@@ -42,7 +42,7 @@ uses Jupyter, so this runs as a script or cell by cell in VS Code/Jupyter). Figu
 - **Objective:** a fair-value estimate for scouts, better at exact prices than iteration 1, with an honest 80% range.
 - **Metric:** primary median absolute % error in euros (the measure that failed in iteration 1); also R² (log), MAE (log), 80% range coverage overall and per league group.
 - **Success:** on 5-fold CV and then on Test B: median abs % error ≤ 30%, R² (log) ≥ 0.85, and clearly better than the **copy-last-year baseline** (R² 0.79, 33%). 80% range coverage between 75% and 85% in every league group with ≥ 200 players.
-- **Validation and test:** 5-fold KFold CV (shuffled, seed 42) on all 18,404 players for every choice. No new random test split. **Final test = Test B** (see `docs/UPGRADE_PLAN.md` Part 5): new reference date T2 ≥ 2026-12-12, same feature code, players with a value dated after 2026-06-12, scored once through a new guard record in `ml_pipeline/iteration2/`. The iteration-1 `ml_pipeline/.guard_state.json` is never changed and `guard.split` is never run in `ml_pipeline/`.
+- **Validation and test:** 5-fold KFold CV (shuffled, seed 42) on all 18,404 players for every choice. No new random test split. **Final test = Test B** (see `docs/history/UPGRADE_PLAN.md` Part 5): new reference date T2 ≥ 2026-12-12, same feature code, players with a value dated after 2026-06-12, scored once through a new guard record in `ml_pipeline/iteration2/`. The iteration-1 `ml_pipeline/.guard_state.json` is never changed and `guard.split` is never run in `ml_pipeline/`.
 - **Constraints:** laptop, scikit-learn (HistGB family; LightGBM/CatBoost not installed), explainable with SHAP, app must accept the new inputs (last year's value) without breaking the live iteration-1 app until the user decides to switch.
 
 ## Model rationale (Gate B, iteration 2)

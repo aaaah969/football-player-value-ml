@@ -3,8 +3,9 @@
 Machine-readable versions: [`models/task3_model_card.json`](../models/task3_model_card.json) (model, scores) and
 [`models/task4_interval_card.json`](../models/task4_interval_card.json) (prediction range).
 
-> **Two models.** The **live app runs iteration 1** (this card, sections "Model" to "Monitoring"). A stronger
-> **iteration-3 model** has passed its one-time test but is **not deployed**: see the last section.
+> **Two models, both in the live app.** The page **Estimate a value** runs **iteration 1** (this card, sections "Model" to
+> "Monitoring"). The opening page **Fair value check** shows the stronger **iteration-3 model**, tested once on 2026: see the last
+> section. That page reads saved predictions (`models/fv_*`), so the app does not re-run LightGBM.
 
 ## Model
 | | |
@@ -77,7 +78,7 @@ same R²). The line was reworded, so the lock holds again (`report/REPORT.md` §
 See `ml_pipeline/PIPELINE.md` (step 16): watch input drift (age, minutes, league mix, share without match data)
 and retrain when R² < 0.70 or median % error > 50% on a new snapshot, or every transfer window.
 
-## Iteration 3 model – tested once, not deployed
+## Iteration 3 model – tested once, live as the page "Fair value check"
 | | |
 |---|---|
 | Algorithm | LightGBM 4.7 (`LGBMRegressor`), absolute-error loss, 1,000 trees, 127 leaves, learning rate 0.015, native categories (`ml_pipeline/iteration3/it3_choice.json`) |
@@ -94,6 +95,8 @@ and retrain when R² < 0.70 or median % error > 50% on a new snapshot, or every 
 | 80% range coverage | **78.7%** overall, 77.9–78.8% per player type, 16 of 33 leagues inside 75–85% | – |
 
 All agreed goals met (error ≤ 30%, R² ≥ 0.85, beats copy, range 75–85% overall and per player type).
+**In the app:** `scripts/build_fair_value_data.py` reloads `models/it3_lightgbm.txt`, checks it reproduces the saved 2026
+predictions (tolerance 1e-6) and writes `models/fv_*` (value, range, verdict, top-6 SHAP pushes, value history).
 **Limits:** players without value history (~55% error) and young players (~50%) stay hard; C1 and Argentina ~43%;
 per-league range coverage moves with Transfermarkt's league-by-league revaluation timing. Full record:
 `ml_pipeline/iteration3/PIPELINE.md`; report §13.

@@ -25,4 +25,4 @@ How our team works on this repository. Short rules, applied every day.
 - **Evening:** push, update the issue, tick checkboxes.
 - **Day 8 = feature freeze.** After that, only fixes, docs, slides and rehearsal.
 
-See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md), section 4.3, for the day-by-day plan.
+See [docs/history/PROJECT_PLAN.md](docs/history/PROJECT_PLAN.md), section 4.3, for the day-by-day plan.

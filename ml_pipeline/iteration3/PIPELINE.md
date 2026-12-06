@@ -92,4 +92,5 @@ Model rationale:
 - **What it says:** iteration 2's 24.4% (CV that included the test players) was close; the honest number is about 25%. Without caps and contract the model still holds.
 - **Limits:** young players and players without value history stay hard (~50% error); C1 and ARG1 ~43%. The 80% range holds overall and per player type, not per league (Transfermarkt's league-by-league revaluation timing). Small selection bias: LightGBM and the range idea were first picked in iteration 2, which had seen 2026 values.
 - **Not done:** deployment (live app unchanged), nothing committed.
+- **Update (later on 2026-12-06):** step 15 done with the user's OK: page *Fair value check* built from the saved 2026 predictions, merged into `main` (`665ba12`) and made the app's opening page (`0156fa5`). The test was not scored again (`test_touches` stays 1).
 - Note: unseen categories in 2026 (e.g. a new country) become missing for LightGBM; pandas warns this will need an explicit mapping in a future pandas version.

@@ -21,4 +21,4 @@ body:
     id: plan
     attributes:
       label: Plan reference
-      description: e.g. "A-M3" or "Day 4" from docs/PROJECT_PLAN.md
+      description: e.g. "A-M3" or "Day 4" from docs/history/PROJECT_PLAN.md

@@ -17,6 +17,7 @@ Every other result in sections 5–8 comes from 5-fold cross-validation on the t
 > **Update 2026-12-06.** Sections 1–12 describe the graded model (iteration 1). After the deadline we built an upgrade and tested it
 > honestly on a later year (§13: median error 46.4% → 25.2%). The iteration-1 counter now reads `test_touches = 3`, not 1,
 > after an incident in which the same frozen model re-scored the old test set twice (§13.5). No result or choice changed.
+> The iteration-3 results are live in the app as the opening page **Fair value check** (§9, merged into `main` on 2026-12-06).
 
 ---
 
@@ -334,8 +335,13 @@ Source: `notebooks/task4_reliability_explainability.ipynb` §02.
 (`app/app_pages/fair_value_check.py`, iteration-3 model; see below). The app opens on **Fair value check**, the
 newer model; **Estimate a value** is at `/estimate`. The logic of both stays outside Streamlit so it
 can be tested.
-> _Add screenshots here: (1) the estimate tab for an existing player, (2) the "How the model works" tab,
-> (3) the fair-value market board, (4) a fair-value player view._
+Screenshots (local run of the committed app, 2026-12-06; files in `report/screenshots/`):
+
+| Fair value check – market board (opening page) | Fair value check – player view |
+|---|---|
+| ![Market board](screenshots/app_1_market_board.png) | ![Player view](screenshots/app_2_player_view.png) |
+| **Fair value check – "Can you trust it?"** | **Estimate a value – existing player** |
+| ![Can you trust it](screenshots/app_3_trust.png) | ![Estimate a value](screenshots/app_4_estimate.png) |
 
 **What it does:**
 - **Loading:** it loads the full fitted pipeline (`models/task3_best_pipeline.joblib`), the interval card and `models/app_schema.json`. Input limits and category lists come from the **training split only**.
@@ -424,7 +430,7 @@ The model is good for **ranking and screening players**, with an honest ±×2.76
 ## 11. Original work and what we changed
 This project builds on **[football-player-market-value-prediction](https://github.com/Anubhav1989/football-player-market-value-prediction)**
 by Anubhav1989 (MIT License; cloned at commit `2d600bb`). We first re-ran the original unchanged
-(`docs/BASELINE_RUN.md`): every published number reproduces (tuned Gradient Boosting test R² 0.736, MAE €1.42M).
+(`docs/history/BASELINE_RUN.md`): every published number reproduces (tuned Gradient Boosting test R² 0.736, MAE €1.42M).
 The full change log, one row per edit, is in `WHAT_WE_CHANGED.md`.
 
 | Area | Original | Our version |
@@ -454,7 +460,7 @@ AI assistance (Claude Code) was used for code and drafting. The rows marked "AI-
 
 ## 13. After the graded work: upgrade and honest temporal test (iterations 2–3)
 This section was added on 2026-12-06. Sections 1–12 stay as graded. Full records with dated gate approvals and every
-figure: `ml_pipeline/iteration2/PIPELINE.md` and `ml_pipeline/iteration3/PIPELINE.md`; plan and weaknesses: `docs/UPGRADE_PLAN.md`.
+figure: `ml_pipeline/iteration2/PIPELINE.md` and `ml_pipeline/iteration3/PIPELINE.md`; plan and weaknesses: `docs/history/UPGRADE_PLAN.md`.
 
 ### 13.1 Iteration 2 – new inputs (information only)
 New features, all known on the reference date R = 2026-06-12 (`src/features_v2.py`, 48 features):
@@ -532,7 +538,7 @@ Error analysis on the 2025 validation year (`models/it3_error_slices_2025.csv`):
 - predictions are calibrated (bias ≤ 4% per decile); copying last year's value is better only in two leagues (Norway, South Korea).
 
 Limits: LightGBM and the per-league range idea were first chosen in iteration 2, which had seen 2026 values (a small selection bias; every setting was re-tuned on 2022–2025 only).
-The model is **not deployed**: the live app still runs iteration 1, because the new model needs different inputs (value and match history, no caps or contract).
+**Deployment (2026-12-06):** the iteration-3 model is live as the app's opening page **Fair value check** (§9). It shows the saved 2026 predictions for all 19,364 players (fair value, 80% range, verdict, SHAP reasons, value history); nothing is re-scored, and the app needs no LightGBM. The **Estimate a value** page (typed-in or what-if players) still runs iteration 1, because the new model needs value and match history as inputs.
 
 ### 13.5 Incident: the old test set was re-scored twice
 The approval of the new test strategy was first written in `ml_pipeline/PIPELINE.md` as an "Override: final test" line. The guard read it as
