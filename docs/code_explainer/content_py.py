@@ -244,12 +244,23 @@ PY["app/predictor.py"] = [
 
 PY["app/streamlit_app.py"] = [
     ('"""Football player market value', """
-**Docstring:** what the file is and how to start it (`streamlit run app/streamlit_app.py`). Streamlit re-runs this whole script from top to bottom every time the user changes an input."""),
+**Docstring:** the app's entry point and how to start it (`streamlit run app/streamlit_app.py`). It only sets up navigation; each page lives in `app/app_pages/`."""),
+    ("from pathlib import Path", "**Imports** and the folder that holds the page files."),
+    ("st.set_page_config(", "Page settings shared by every page: ⚽ icon and wide layout (use the full screen width)."),
+    ("page = st.navigation(", """
+**Navigation:** a bar at the top with two pages.
+- **Estimate a value** (`estimate.py`, the default page): the Task 3 model explained below.
+- **Fair value check** (`fair_value_check.py`, address `/fair-value`): the later iteration-3 model's 2026 results, read from precomputed tables (`models/fv_*`), so this page trains and scores nothing.
+`page.run()` runs the chosen page's script."""),
+]
+
+PY["app/app_pages/estimate.py"] = [
+    ('"""Page "Estimate a value"', """
+**Docstring:** the page and how to start the app (`streamlit run app/streamlit_app.py`). Streamlit re-runs this whole script from top to bottom every time the user changes an input."""),
     ("import json", """
 **Imports.** `plotly.graph_objects` draws the interactive bar charts; `streamlit` (as `st`) builds the web page."""),
     ("sys.path.insert(0, str(Path(__file__)", """
-Adds the `app/` folder to Python's search path and imports `predictor.py` as `P` (all the logic)."""),
-    ("st.set_page_config(", "Page settings: browser-tab title, ⚽ icon, and wide layout (use the full screen width)."),
+Adds the `app/` folder (one level up from `app_pages/`) to Python's search path and imports `predictor.py` as `P` (all the logic)."""),
     ("------- cached loading", """
 **Caching**: without it, Streamlit would reload the model on every click.
 - `@st.cache_resource`: keep **one shared object** for the whole server (the model and the SHAP explainer are loaded once).

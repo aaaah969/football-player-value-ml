@@ -329,13 +329,16 @@ Source: `notebooks/task4_reliability_explainability.ipynb` §02.
 
 ## 9. Deployment – Streamlit app
 **Live:** https://football-player-value-ml.streamlit.app (Streamlit Community Cloud, Python 3.12, pinned
-`app/requirements.txt`). Every push to `main` redeploys it. Code: `app/streamlit_app.py` (UI) and `app/predictor.py`
-(all logic, kept outside Streamlit so it can be tested).
-> _Add 2 screenshots here: (1) the estimate tab for an existing player, (2) the "How the model works" tab._
+`app/requirements.txt`). Every push to `main` redeploys it. The app has two pages behind `app/streamlit_app.py`:
+**Estimate a value** (`app/app_pages/estimate.py`, logic in `app/predictor.py`; this section) and **Fair value check**
+(`app/app_pages/fair_value_check.py`, iteration-3 model; see below). The logic of both stays outside Streamlit so it
+can be tested.
+> _Add screenshots here: (1) the estimate tab for an existing player, (2) the "How the model works" tab,
+> (3) the fair-value market board, (4) a fair-value player view._
 
 **What it does:**
 - **Loading:** it loads the full fitted pipeline (`models/task3_best_pipeline.joblib`), the interval card and `models/app_schema.json`. Input limits and category lists come from the **training split only**.
-- **Tab "💶 Estimate a value":**
+- **Page "Estimate a value", tab "💶 Estimate a value":**
   - Search an existing player: you see their real value and a train/test label.
   - Or change any input as a what-if player.
   - The app rebuilds the 26 features with exactly the Task 2 rules. A test checks this on 300 players.
@@ -373,6 +376,21 @@ Source: `notebooks/task4_reliability_explainability.ipynb` §02.
   - *12.6 contract months lowers it (×0.72)*
   - *1,288 minutes raises it (×1.34)*
   - *23 caps raises it (×1.32)*
+
+**Page "Fair value check"** (iteration 3, §13). For each of the 19,364 players in the 2026 snapshot it sets
+Transfermarkt's value next to the model's value and 80% range and gives a verdict: below, within or above the range.
+- **Market board:** filters (league, position, verdict, age, value), headline numbers, a clickable scatter of
+  Transfermarkt against model value, league bars, and lists of the biggest discounts and premiums (players worth
+  €1M+, ranked by how far outside their range they sit).
+- **Player view:** search, the range rail (range, model value, Transfermarkt value, last year's value), the six biggest
+  reasons as multipliers, and the value history with the date the model's data ends.
+- **Can you trust it?:** the one-time 2026 test (typical error 25%, R² 0.876, 78.7% inside the range) and range
+  coverage per league.
+- **No re-scoring:** the page reads tables written once by `scripts/build_fair_value_data.py` from the saved 2026
+  predictions (`models/fv_*`), so the app needs no LightGBM and the test count stays at 1. Logic and chart settings:
+  `app/fair_value.py`, `app/fv_charts.py` (17 tests in `tests/test_fair_value.py`).
+- **Honest wording:** a gap is a question, not proof of a mispricing; about 2 in 10 players fall outside the range by
+  design.
 
 **Run it locally:** `.\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`.
 

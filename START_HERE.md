@@ -39,8 +39,13 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `models/task3_model_card.json` | settings, feature list, CV and test scores (machine-readable) | the app and the tests read it |
 | `models/task4_interval_card.json` | the 80% range rule: q = 1.016 log → prediction ÷/× 2.76 | the range shown in the app |
 | `models/app_schema.json` | input limits and category lists, taken from the training split | the app validates inputs with it (made by `scripts/build_app_schema.py`) |
-| [`app/streamlit_app.py`](app/streamlit_app.py) | the web page: tab 1 makes an estimate, tab 2 explains how the model works | the user interface |
-| [`app/predictor.py`](app/predictor.py) | all app logic: loading, validation, features, prediction, SHAP, plain-language reasons | kept outside Streamlit so it can be tested |
+| [`app/streamlit_app.py`](app/streamlit_app.py) | the app's entry point: a top bar with two pages | the file Streamlit Cloud runs |
+| [`app/app_pages/estimate.py`](app/app_pages/estimate.py) | page **Estimate a value** (iteration-1 model): tab 1 makes an estimate, tab 2 explains how the model works | the original user interface |
+| [`app/app_pages/fair_value_check.py`](app/app_pages/fair_value_check.py) | page **Fair value check** (iteration-3 model): market board, player view, "Can you trust it?" | compares every 2026 Transfermarkt value with the model's value and 80% range |
+| [`app/predictor.py`](app/predictor.py) | all logic of the estimate page: loading, validation, features, prediction, SHAP, plain-language reasons | kept outside Streamlit so it can be tested |
+| [`app/fair_value.py`](app/fair_value.py) · [`app/fv_charts.py`](app/fv_charts.py) | logic and chart settings of the fair-value page | kept outside Streamlit so they can be tested |
+| `models/fv_*.csv.gz` · `models/fv_base.json` | the fair-value page's data, written once by [`scripts/build_fair_value_data.py`](scripts/build_fair_value_data.py) from the saved 2026 predictions | the app needs no LightGBM and never re-scores the test |
+| `.streamlit/config.toml` | the app's theme (Barlow font, light and dark) | look and feel of both pages |
 | `app/requirements.txt` | pinned libraries for Streamlit Cloud | the live app installs exactly these |
 
 ## 4 · Proof: why the results can be trusted
@@ -54,7 +59,7 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `ml_pipeline/figures/*.png` | 11 key figures (missing values, target, correlations, split, model fit, error by league, intervals, calibration, SHAP, bias) | each one is explained in `PIPELINE.md` → Figures |
 | [`src/`](src/) `config.py` · `data.py` · `features.py` · `train.py` · `evaluate.py` | the notebooks rewritten as clean Python modules | reproducible code; `evaluate.py` is the only code that reads the test set |
 | [`scripts/run_all.py`](scripts/run_all.py) | rebuilds everything from the raw CSVs in about 100 s and proves the split is the frozen one | one command to reproduce the project |
-| `tests/test_src.py` (7 tests) · `tests/test_predictor.py` (17 tests) | automatic checks: the modules reproduce the notebooks; the app logic and validation are right; the test set is never touched again | `pytest` → 24 pass |
+| `tests/test_src.py` (7) · `test_predictor.py` (17) · `test_fair_value.py` (17) · `test_features_v2.py` (4) · `test_features_v3.py` (3) | automatic checks: the modules reproduce the notebooks; the app logic and validation are right; the fair-value tables match the one-time 2026 test; the test set is never touched again | `pytest` → 48 pass |
 | `.github/workflows/smoke-test.yml` | GitHub CI: installs the lock file, runs the smoke test and the 24 tests on every push | proves it works on a clean machine |
 | [`scripts/smoke_test.py`](scripts/smoke_test.py) | quick check: libraries import and the data files load | first thing to run after installing |
 
@@ -118,7 +123,8 @@ models/task3_best_pipeline.joblib ──► task3 / src/evaluate.py: test once �
 models/task4_interval_card.json + models/app_schema.json
    │
    ▼
-app/predictor.py + app/streamlit_app.py ──► https://football-player-value-ml.streamlit.app
+app/predictor.py + app/app_pages/estimate.py ──┐
+models/fv_* (iteration 3) + fair_value_check.py ─┴► app/streamlit_app.py ──► https://football-player-value-ml.streamlit.app
 ```
 
 ## Sending this project to someone

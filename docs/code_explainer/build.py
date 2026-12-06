@@ -149,7 +149,7 @@ NOTEBOOKS = [
 GROUPS = [
     ("src/ – the notebooks as reusable modules", ["src/__init__.py", "src/config.py", "src/data.py", "src/features.py",
                                                   "src/train.py", "src/evaluate.py"]),
-    ("app/ – the Streamlit app", ["app/predictor.py", "app/streamlit_app.py"]),
+    ("app/ – the Streamlit app", ["app/predictor.py", "app/streamlit_app.py", "app/app_pages/estimate.py"]),
     ("scripts/ – one-command tools", ["scripts/run_all.py", "scripts/build_app_schema.py", "scripts/feature_ablation.py",
                                       "scripts/smoke_test.py"]),
     ("tests/ – automatic checks", ["tests/test_predictor.py", "tests/test_src.py"]),
@@ -162,7 +162,10 @@ FILE_PURPOSE = {
     "src/train.py": "Task 3: cross-validation of every model on train, tuning, save the winner.",
     "src/evaluate.py": "The only reader of the test set; shows the single frozen result.",
     "app/predictor.py": "All app logic: load, validate, build features, predict, explain.",
-    "app/streamlit_app.py": "The web page: estimate tab and how-the-model-works tab.",
+    "app/streamlit_app.py": "Entry point: navigation between the two pages.",
+    "app/app_pages/estimate.py": "Page Estimate a value: estimate tab and how-the-model-works tab.",
+    "app/app_pages/fair_value_check.py": "Page Fair value check (iteration 3; not covered line by line here): logic in "
+                                         "<code>app/fair_value.py</code> and <code>app/fv_charts.py</code>, 17 tests.",
     "scripts/run_all.py": "Rebuild everything from the raw CSVs and prove it matches.",
     "scripts/build_app_schema.py": "Make the app's input limits and options from the training split.",
     "scripts/feature_ablation.py": "Report §5: profile vs + match counts vs all 26 features.",
@@ -278,7 +281,7 @@ mention a word (for example <code>leak</code>, <code>median</code>, <code>SHAP</
 <span><b>Task 3</b> · src/train.py<br>CV on train → HistGB</span><b>→</b>
 <span>task3_best_pipeline.joblib<br>test once: R² 0.733</span><b>→</b>
 <span><b>Task 4</b><br>range q + SHAP + bias</span><b>→</b>
-<span>app/predictor.py<br>+ streamlit_app.py</span>
+<span>app/predictor.py<br>+ app_pages/estimate.py</span>
 </div>
 <p class="purpose"><code>ml_pipeline/guard.py</code> locks the test set at Task 2 and allows exactly one evaluation at Task 3.
 <code>scripts/run_all.py</code> reruns the chain from the raw CSVs; <code>tests/</code> prove the modules and the app match the notebooks.</p>""")
