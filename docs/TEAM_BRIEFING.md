@@ -1,7 +1,7 @@
 # Team briefing – Project B: Football Player Market Value (ML)
 
 > **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
-> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 1
+> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 2 (iteration 3 tested)
 
 ---
 
@@ -78,6 +78,8 @@ We followed a strict **16-step ML pipeline** with **4 approval gates (A–D)**. 
 | 2026-12-04 | Step 16 → **Gate D** | Monitoring plan + wrap-up. Gates A–D approved and tagged in git (`gate-A` … `gate-D`). |
 | 2026-12-05 | Docs | Report written, files sorted (ours vs original), code explainer page + viva section. |
 | 2026-12-05 → now | **Upgrade (iterations 2 and 3)** | Found the weaknesses, added value history and club strength, now re-testing honestly on a later year (sections 7–8). |
+| 2026-12-06 | **Iteration 3** – Gates A–C, steps 1–16 | Yearly snapshots 2022–2025, LightGBM chosen on forward-in-time folds, **2026 tested once: median error 25.2%, R² 0.876** (copy last year 33.3%). All goals met. Committed on branch `iteration-3-temporal-test` (not merged). |
+| 2026-12-06 | Docs | Report §13, model card and this briefing updated with the iteration-3 result. |
 
 ---
 
@@ -180,6 +182,8 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 | E10 | **Upgrade, iteration 2:** its CV used all 18,404 players, the 3,681 old test players included | Its numbers are labelled **information only**; iteration 3 re-tests honestly on a later year |
 | E11 | **Test-lock incident (2026-12-06):** an approval line was worded as an "override", so two test-suite runs re-scored the old test set (`test_touches` 1 → 3) | Same frozen model, same R² 0.7335, nothing chosen from it. Line reworded with the user's OK; counter kept as an audit trail. **Say this honestly if asked.** |
 | E12 | Plan was to test on a future data release, but the source **paused updates** (data ends 2026-06-12) | Switched to a temporal holdout: train on 2022–2025, test once on 2026 |
+| E13 | **Iteration 3:** the per-league 80% range did not carry over a year later (2024 → 2025: only 18 of 33 leagues in 75–85%; 10 methods tried, best 19) | Cause: Transfermarkt revalues each league at its own time. Before the test, with the user's OK, the goal became "overall and per player type"; per league is reported only |
+| E14 | The 33-of-33-leagues range from iteration 2 (section 7) was measured on shuffled folds | Forward in time it was 18 of 33 (E13); the iteration-2 claim is information only |
 
 ---
 
@@ -210,6 +214,19 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 - **No help:** target encoding, a separate model for players without match data, stacking. Other libraries (LightGBM, XGBoost, CatBoost) are within 0.5 points of HistGB.
 - **New baseline to beat:** "just copy last year's value" gives about 30–35% error. A good model must clearly beat that.
 
+### Iteration 3: the honest test (train on the past, test on a later year)
+| | Error 2024 (val) | Error 2025 (val) | **2026 test (once)** |
+|---|---|---|---|
+| Copy last year's value | 33.3% | 33.3% | 33.3% (R² 0.737) |
+| Ridge | 31.7% | 31.0% | – |
+| **LightGBM (chosen)** | **26.1%** | **25.2%** | **25.2% (R² 0.876)** |
+| HistGB / XGBoost / CatBoost | 26.3–26.8% | 25.5% | – |
+
+- The test equals the validation years, so the forward checks were honest. Iteration 2's 24.4% was only slightly optimistic.
+- Without caps and contract the model still holds (they leaked the future for past years).
+- 80% range on 2026: 78.7% overall, 77.9–78.8% per player type, 16 of 33 leagues inside 75–85% (E13).
+- Still hard: no value history (~55%), age ≤ 20 (~50%), C1 and Argentina (~43%). Fixing that needs new data (youth/loan stats), not tuning.
+
 ---
 
 ## 8. Status board (keep this current)
@@ -219,10 +236,10 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 | **Official graded model** | Iteration 1, tuned HistGB, **test R² 0.733**, median error 46.4%. Live in the app. |
 | Report `report/REPORT.md` | Written. Missing: team names, course/instructor, contributions table, 2 app screenshots. |
 | Iteration 2 (upgrade on 2026 data) | Done, but **information only** (CV included the old test players). |
-| **Iteration 3 (honest temporal test)** | Gates A and B approved 2026-12-06. Yearly snapshots 2022–2025 for development (96,932 rows, 41 features); **2026 snapshot (19,364 players) locked, tested once at the end**. Training done (validation only, 2026 not scored): best **LightGBM, 26.1% error (2024) / 25.2% (2025), R² 0.863 / 0.870**, against 33.3% for copying last year's value. Open issue: its 80% range fits only 18 of 33 leagues a year later; deciding whether to fix it before the test. |
-| Iteration 3 success goals (on the 2026 test) | median error ≤ 30%, R² ≥ 0.85, clearly better than copy-last-year, 80% range 75–85% in every league with ≥ 200 players |
-| Iteration-3 code and results | **Not committed yet** (`src/features_v2.py`, `src/features_v3.py`, `ml_pipeline/iteration2/`, `ml_pipeline/iteration3/`, `models/it2_*`, `models/it3_*`) |
-| Live app | Unchanged (iteration 1). It switches only if iteration 3 passes its test and the team agrees. |
+| **Iteration 3 (honest temporal test)** | **Done.** Gates A–C approved, Gate D wrap-up 2026-12-06. LightGBM trained on 2022–2025, **2026 tested once: median error 25.2%, R² 0.876, range 78.7%** (copy last year 33.3%). Record: `ml_pipeline/iteration3/PIPELINE.md`; report §13. |
+| Iteration 3 success goals (on the 2026 test) | median error ≤ 30% **met**, R² ≥ 0.85 **met**, clearly better than copy-last-year **met**, 80% range 75–85% overall and per player type **met** (goal changed from "every league" before the test, E13) |
+| Iteration-3 code and results | Committed on branch `iteration-3-temporal-test` (commit 870a1b7), **not merged into `main`** (a merge + push redeploys the app). Large tables `data/processed/it3_*.pkl` stay local |
+| Live app | Unchanged (iteration 1). Iteration 3 passed its test; switching needs a new app view (value and match history as inputs) and the team's agreement. |
 
 ---
 
@@ -244,6 +261,10 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 | 2026-12-06 | Iteration 2 numbers = information only; iteration 3 rebuilt as yearly snapshots, 2026 tested once | Iteration 2 CV used the old test players | user (Gate A/B it3) |
 | 2026-12-06 | Drop caps and contract end in iteration 3 | Stored only as of 2026 → would leak the future into past years | Gate A it3 |
 | 2026-12-06 | Reworded the approval line after the test-lock incident (E11) | Keep the iteration-1 lock closed | user |
+| 2026-12-06 | LightGBM as the iteration-3 model; blend not used | Best mean error on the two forward folds; blend not better on both | Gate C it3 |
+| 2026-12-06 | 80% range goal: overall + per player type (per league reported only) | Per league cannot hold a year later (E13); changed before any look at 2026 | user |
+| 2026-12-06 | 2026 test scored once: 25.2%, R² 0.876, all goals met | Final step 14 | Gate D it3 |
+| 2026-12-06 | Commit iterations 2–3 on a separate branch, no push | `main` push redeploys the live app | user |
 | | _next decision here_ | | |
 
 ---
@@ -294,6 +315,10 @@ Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
 26. *Why are iteration-2 numbers "information only"?* Its CV included the 3,681 old test players, so they are not a clean test.
 27. *Why drop caps and contract in iteration 3?* The data stores them only as of 2026. Using them for 2022–2025 would leak the future.
 28. *What does the iteration-3 test prove?* Train on 2022–2025, predict 2026 once, a year the model never saw. That is the real use.
+28a. *What was the iteration-3 result?* Median error 25.2% and R² 0.876 on 19,364 players in 2026, against 33.3% for copying last year's value and 46.4% for iteration 1 (different players and date). All goals met.
+28b. *Why LightGBM?* Lowest mean error on the two forward folds (26.1% / 25.2%). HistGB, XGBoost and CatBoost were within 0.5 points, so the inputs matter more than the library.
+28c. *You changed a goal. Isn't that cheating?* The per-league range goal was changed **before** anyone looked at 2026, with the user's approval, because development data showed it cannot hold a year later (Transfermarkt revalues leagues at different times). Per-league coverage is still reported (16 of 33).
+28d. *Why not test on a random split again?* The same player appears in several years. A random split would let the model see a player's later value while predicting an earlier one.
 
 **About engineering**
 

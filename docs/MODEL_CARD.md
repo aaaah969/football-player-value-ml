@@ -3,12 +3,15 @@
 Machine-readable versions: [`models/task3_model_card.json`](../models/task3_model_card.json) (model, scores) and
 [`models/task4_interval_card.json`](../models/task4_interval_card.json) (prediction range).
 
+> **Two models.** The **live app runs iteration 1** (this card, sections "Model" to "Monitoring"). A stronger
+> **iteration-3 model** has passed its one-time test but is **not deployed**: see the last section.
+
 ## Model
 | | |
 |---|---|
 | Task | Regression: estimate a player's Transfermarkt market value in euros |
 | Algorithm | `HistGradientBoostingRegressor` (scikit-learn 1.9.1) inside one `Pipeline` with its preprocessing |
-| Settings | learning_rate 0.0688, max_iter 800, max_leaf_nodes 31, min_samples_leaf 40, l2_regularization 1.0 (RandomizedSearchCV, 20 draws, 5-fold CV on train) |
+| Settings | learning_rate 0.0688, max_iter 800, max_leaf_nodes 31, min_samples_leaf 40, l2_regularization 1.0 (RandomizedSearchCV, 20 draws, 5-fold CV on train). Early stopping is on, so the saved model stopped at **157 trees**, not 800 |
 | Target | `log1p(market_value_in_eur)`; predictions are turned back with `expm1` |
 | File | `models/task3_best_pipeline.joblib` (0.6 MB). Rebuild with `python scripts/run_all.py` |
 | Range | 80% interval = prediction ÷ 2.76 to × 2.76 (split-conformal, q = 1.016 on the log scale) |
@@ -67,7 +70,30 @@ Argentine players, against 80% overall. Nationality acts as a proxy for the sell
 ```
 `src/evaluate.py` is the only code that reads the test split. It goes through `guard.final_test`, which refuses
 a second scoring, so re-running prints the single recorded result (R² 0.7335) instead of looking at the test set again.
+*Incident 2026-12-06:* an approval line worded as an override let two test runs re-score it (`test_touches` 1 → 3, same model,
+same R²). The line was reworded, so the lock holds again (`report/REPORT.md` §13.5).
 
 ## Monitoring
 See `ml_pipeline/PIPELINE.md` (step 16): watch input drift (age, minutes, league mix, share without match data)
 and retrain when R² < 0.70 or median % error > 50% on a new snapshot, or every transfer window.
+
+## Iteration 3 model – tested once, not deployed
+| | |
+|---|---|
+| Algorithm | LightGBM 4.7 (`LGBMRegressor`), absolute-error loss, 1,000 trees, 127 leaves, learning rate 0.015, native categories (`ml_pipeline/iteration3/it3_choice.json`) |
+| File | `models/it3_lightgbm.txt`; 80% range: `models/it3_spread.txt` + `ml_pipeline/iteration3/it3_range_final.json` (`src/ranges_v3.py`) |
+| Data | Yearly snapshots on 12 June: a snapshot = every player valued in the 365 days before that date; target = the latest value. Trained on 2022–2025 (96,932 rows) |
+| Inputs (41) | value history dated ≥ 1 year before the snapshot, 12-month and multi-year match form, minutes by competition, club results and teammates' past value, age, height, position, foot, league, nationality. **No caps or contract end** (stored only as of 2026) |
+| Test | The whole 2026 snapshot (19,364 players), locked by `guard.split` and scored **once** |
+
+| 2026 test | Iteration 3 | Copy last year's value |
+|---|---|---|
+| Median absolute % error | **25.2%** | 33.3% |
+| R² (log) | **0.876** | 0.737 |
+| Off by more than 2× | 15.5% | – |
+| 80% range coverage | **78.7%** overall, 77.9–78.8% per player type, 16 of 33 leagues inside 75–85% | – |
+
+All agreed goals met (error ≤ 30%, R² ≥ 0.85, beats copy, range 75–85% overall and per player type).
+**Limits:** players without value history (~55% error) and young players (~50%) stay hard; C1 and Argentina ~43%;
+per-league range coverage moves with Transfermarkt's league-by-league revaluation timing. Full record:
+`ml_pipeline/iteration3/PIPELINE.md`; report §13.

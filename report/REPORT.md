@@ -14,6 +14,10 @@ The test set was scored **once**, in section 7, through `ml_pipeline/guard.py`, 
 (`test_touches = 1` in `ml_pipeline/.guard_state.json`; `tests/test_src.py` checks it).
 Every other result in sections 5–8 comes from 5-fold cross-validation on the training set (out-of-fold, "OOF").
 
+> **Update 2026-12-06.** Sections 1–12 describe the graded model (iteration 1). After the deadline we built an upgrade and tested it
+> honestly on a later year (§13: median error 46.4% → 25.2%). The iteration-1 counter now reads `test_touches = 3`, not 1,
+> after an incident in which the same frozen model re-scored the old test set twice (§13.5). No result or choice changed.
+
 ---
 
 ## 1. Problem definition
@@ -228,6 +232,7 @@ Source: `models/task3_cv_comparison.csv`. Supporting CV metrics for tuned HistGB
 ## 7. Evaluation (test set, used once)
 Scored by `guard.final_test` on 2026-12-04 (touch 1). The result was logged in `ml_pipeline/PIPELINE.md` and the predictions saved to `models/task3_test_predictions.csv`.
 Re-running the notebook or `src/evaluate.py` prints this frozen result; it never scores again.
+*(Exception, 2026-12-06: an approval line worded as an override briefly re-opened the lock, see §13.5.)*
 
 | Metric | CV on train (5 folds) | **Test (once)** |
 |---|---|---|
@@ -389,6 +394,8 @@ The model is good for **ranking and screening players**, with an honest ±×2.76
 - The data is one snapshot of crowd-sourced values, not transfer fees.
 
 **Future work:**
+*Items 1, 2 and 4 were done after submission: see §13.*
+
 1. **Add the previous market value** (`player_valuations.csv`, dated ≤ reference date − 365 days) or youth-international data. This is the most promising route to the 40% goal. It needs a **new locked test split**; this test set cannot be used again.
 2. **Temporal holdout:** train on the 2025-06-12 snapshot and test on 2026 values, to check stability over time.
 3. **Wider match coverage** (more competitions).
@@ -425,6 +432,95 @@ The full change log, one row per edit, is in `WHAT_WE_CHANGED.md`.
 | _…_ | Report & QA | _…_ |
 
 AI assistance (Claude Code) was used for code and drafting. The rows marked "AI-assisted" in `WHAT_WE_CHANGED.md` were reviewed by the team.
+
+## 13. After the graded work: upgrade and honest temporal test (iterations 2–3)
+This section was added on 2026-12-06. Sections 1–12 stay as graded. Full records with dated gate approvals and every
+figure: `ml_pipeline/iteration2/PIPELINE.md` and `ml_pipeline/iteration3/PIPELINE.md`; plan and weaknesses: `docs/UPGRADE_PLAN.md`.
+
+### 13.1 Iteration 2 – new inputs (information only)
+New features, all known on the reference date R = 2026-06-12 (`src/features_v2.py`, 48 features):
+- **value history**, only valuations dated **≤ R − 365 days**: last value, its age, peak so far, number of valuations, value a year before that, trend, a "has history" flag;
+- **multi-year form**: the year before the last 12 months, career totals, minutes by competition type;
+- **club strength**: the club's league results in the last 12 months, and teammates' mean value dated ≤ R − 365 days (the player excluded).
+
+Why the 365-day gap: a valuation dated on R *is* the target (a deliberate check gives R² 0.999). Leak tests in `tests/test_features_v2.py` enforce the cut-off.
+
+5-fold CV on all 18,404 players (`models/it2_all_algorithms.csv`):
+
+| Model | Median % error | R² (log) |
+|---|---|---|
+| Copy last year's value | 35.3% | 0.727 |
+| Ridge | 32.3% | 0.852 |
+| Random Forest | 27.3% | 0.875 |
+| HistGB, tuned | 24.6% | 0.885 |
+| XGBoost / CatBoost, tuned | 24.9% / 24.8% | 0.887 / 0.887 |
+| LightGBM, tuned | 24.4% | 0.889 |
+| Blend of the top 3 | 24.0% | 0.890 |
+
+**These numbers are information only:** the CV included the 3,681 retired iteration-1 test players, so they are not a clean test.
+They show where the gain comes from: the inputs (+0.15 R² from value history alone), not the algorithm (the top libraries are within 0.5 points).
+
+### 13.2 Iteration 3 – yearly snapshots and a temporal test
+No newer data release exists (the source paused updates; valuations end 2026-06-12), so we tested on time instead (`src/features_v3.py`):
+- **Snapshot on date R** (12 June of 2022–2026) = every player valued in the 365 days before R. Target = their latest value up to R.
+  Inputs = only what was known at R (value history ≤ R − 365 days, matches ≤ R, club and league from the valuation record, age at R).
+- **Development:** 2022–2025, 96,932 player-rows. **Test:** the whole 2026 snapshot, 19,364 players, frozen by `guard.split` in
+  `ml_pipeline/iteration3/` and scored once by `guard.final_test`.
+- **Dropped caps and contract end:** the data stores them only as of 2026 (79% of the 2025 snapshot's contracts end after 2026-06-12), so using them for past years would leak the future. 41 features remain.
+- **Validation forward in time, never shuffled** (the same player appears in several years): train 2022–23 → validate 2024; train 2022–24 → validate 2025. Every choice was made on these two folds.
+
+| Model (re-tuned on the two folds) | Error 2024 | Error 2025 | R² 2024 / 2025 |
+|---|---|---|---|
+| Median dummy | 75.0% | 75.0% | −0.02 / −0.20 |
+| Copy last year's value | 33.3% | 33.3% | 0.714 / 0.744 |
+| Ridge | 31.7% | 31.0% | 0.825 / 0.829 |
+| CatBoost (6 draws) | 26.8% | 25.5% | 0.870 / 0.870 |
+| XGBoost (12 draws) | 26.6% | 25.5% | 0.862 / 0.868 |
+| HistGB (12 draws) | 26.3% | 25.5% | 0.860 / 0.866 |
+| **LightGBM (20 draws) – chosen** | **26.1%** | **25.2%** | **0.863 / 0.870** |
+| Blend of the top 3 (not used: not better on both folds) | 26.2% | 25.1% | 0.863 / 0.869 |
+
+**80% range.** A range per league × player type (no value history / age ≤ 21 / rest), scaled by a small model that predicts each player's uncertainty (`src/ranges_v3.py`), set from one year's errors and applied to the next.
+Checked forward (2024 → 2025) it covered 78.6% overall with every player type within 1.5 points of 80%, but only 19 of 33 leagues stayed inside 75–85%.
+Cause: Transfermarkt revalues each league at its own time, so a league's errors move as a block from year to year (league bias 2024 vs 2025: correlation 0.22).
+That timing cannot be known without today's value. **Before the test**, with the user's approval, the range goal was changed from "every league" to "overall and every player type"; per-league coverage is still reported.
+
+### 13.3 Final test – the 2026 snapshot, scored once
+LightGBM retrained on 2022–2025 and scored once on 2026 (`ml_pipeline/iteration3/it3_06_final_test.py`, `models/it3_test_results.json`):
+
+| 2026 test, 19,364 players | Iteration 3 model | Copy last year's value | Goal | |
+|---|---|---|---|---|
+| Median absolute % error | **25.2%** | 33.3% | ≤ 30% | met |
+| R² (log) | **0.876** | 0.737 | ≥ 0.85 | met |
+| MAE (log) | 0.381 | – | – | – |
+| Median bias (actual − predicted, log) | −0.013 | – | – | – |
+| Off by more than 2× | 15.5% | – | – | – |
+| 80% range coverage, overall | **78.7%** | – | 75–85% | met |
+| 80% range coverage, per player type | **77.9–78.8%** | – | 75–85% each | met |
+| Leagues (≥ 200 players) inside 75–85% | 16 of 33 | – | reported only | – |
+
+- The test matches the validation years (26.1% and 25.2%), so the forward-in-time checks were honest.
+- Against iteration 1 (46.4% on its own test), the typical error is roughly halved. The two tests use different players and dates, so this is a guide, not an exact comparison.
+- The iteration-2 CV (24.4% for LightGBM) was only slightly optimistic.
+
+![Iteration 3 final test](../ml_pipeline/iteration3/figures/14_it3_final_test.png)
+
+### 13.4 Where it still fails
+Error analysis on the 2025 validation year (`models/it3_error_slices_2025.csv`):
+- players without value history: **55%** (1,235 players); age ≤ 20: **50%**; age 21–23: 35%;
+- leagues C1 44% and Argentina 43%; best Greece 13% and the Premier League 18%; players worth €10M+: 18–19%;
+- the 500 worst misses are mostly **under-valued young breakouts** without match data: the inputs cannot see potential;
+- predictions are calibrated (bias ≤ 4% per decile); copying last year's value is better only in two leagues (Norway, South Korea).
+
+Limits: LightGBM and the per-league range idea were first chosen in iteration 2, which had seen 2026 values (a small selection bias; every setting was re-tuned on 2022–2025 only).
+The model is **not deployed**: the live app still runs iteration 1, because the new model needs different inputs (value and match history, no caps or contract).
+
+### 13.5 Incident: the old test set was re-scored twice
+The approval of the new test strategy was first written in `ml_pipeline/PIPELINE.md` as an "Override: final test" line. The guard read it as
+permission to score the **iteration-1** test set again, and two runs of the test suite (`tests/test_src.py` calls `src/evaluate.py`) did so:
+`test_touches` 1 → 3. It was the same frozen model with the same result (R² 0.7335), and no model, feature or setting was chosen from it.
+With the user's approval the line was reworded so the old lock is closed again (the next test run left the counter at 3). The counter and
+the two extra log lines were kept as the audit trail.
 
 ## References
 1. D. Cariboo, *Football Data from Transfermarkt*, Kaggle (CC0). https://www.kaggle.com/datasets/davidcariboo/player-scores
