@@ -331,7 +331,8 @@ Source: `notebooks/task4_reliability_explainability.ipynb` §02.
 **Live:** https://football-player-value-ml.streamlit.app (Streamlit Community Cloud, Python 3.12, pinned
 `app/requirements.txt`). Every push to `main` redeploys it. The app has two pages behind `app/streamlit_app.py`:
 **Estimate a value** (`app/app_pages/estimate.py`, logic in `app/predictor.py`; this section) and **Fair value check**
-(`app/app_pages/fair_value_check.py`, iteration-3 model; see below). The logic of both stays outside Streamlit so it
+(`app/app_pages/fair_value_check.py`, iteration-3 model; see below). The app opens on **Fair value check**, the
+newer model; **Estimate a value** is at `/estimate`. The logic of both stays outside Streamlit so it
 can be tested.
 > _Add screenshots here: (1) the estimate tab for an existing player, (2) the "How the model works" tab,
 > (3) the fair-value market board, (4) a fair-value player view._

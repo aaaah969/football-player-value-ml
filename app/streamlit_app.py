@@ -11,9 +11,11 @@ PAGES = Path(__file__).resolve().parent / "app_pages"
 
 st.set_page_config(page_icon=":material/sports_soccer:", layout="wide")
 
+# Fair value check (iteration-3 model) opens first; the iteration-1 estimator is one click away.
 page = st.navigation([
-    st.Page(PAGES / "estimate.py", title="Estimate a value", icon=":material/euro:", default=True),
     st.Page(PAGES / "fair_value_check.py", title="Fair value check", icon=":material/balance:",
-            url_path="fair-value"),
+            default=True),
+    st.Page(PAGES / "estimate.py", title="Estimate a value", icon=":material/euro:",
+            url_path="estimate"),
 ], position="top")
 page.run()

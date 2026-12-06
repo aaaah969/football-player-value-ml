@@ -39,7 +39,7 @@ The files are grouped from **most important (1)** to **least important (8)**. So
 | `models/task3_model_card.json` | settings, feature list, CV and test scores (machine-readable) | the app and the tests read it |
 | `models/task4_interval_card.json` | the 80% range rule: q = 1.016 log → prediction ÷/× 2.76 | the range shown in the app |
 | `models/app_schema.json` | input limits and category lists, taken from the training split | the app validates inputs with it (made by `scripts/build_app_schema.py`) |
-| [`app/streamlit_app.py`](app/streamlit_app.py) | the app's entry point: a top bar with two pages | the file Streamlit Cloud runs |
+| [`app/streamlit_app.py`](app/streamlit_app.py) | the app's entry point: a top bar with two pages; opens on Fair value check | the file Streamlit Cloud runs |
 | [`app/app_pages/estimate.py`](app/app_pages/estimate.py) | page **Estimate a value** (iteration-1 model): tab 1 makes an estimate, tab 2 explains how the model works | the original user interface |
 | [`app/app_pages/fair_value_check.py`](app/app_pages/fair_value_check.py) | page **Fair value check** (iteration-3 model): market board, player view, "Can you trust it?" | compares every 2026 Transfermarkt value with the model's value and 80% range |
 | [`app/predictor.py`](app/predictor.py) | all logic of the estimate page: loading, validation, features, prediction, SHAP, plain-language reasons | kept outside Streamlit so it can be tested |

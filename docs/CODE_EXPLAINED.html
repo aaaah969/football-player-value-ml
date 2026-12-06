@@ -2151,19 +2151,25 @@ mention a word (for example <code>leak</code>, <code>median</code>, <code>SHAP</
 <span class="kn">import</span><span class="w"> </span><span class="nn">streamlit</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">st</span>
 
 <span class="n">PAGES</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"app_pages"</span>
-</span></pre></div><div class="e"><p><b>Imports</b> and the folder that holds the page files.</p></div></div><div class="row"><div class="c"><pre class="code"><span class="ln">12</span><span class="src"><span class="n">st</span><span class="o">.</span><span class="n">set_page_config</span><span class="p">(</span><span class="n">page_icon</span><span class="o">=</span><span class="s2">":material/sports_soccer:"</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"wide"</span><span class="p">)</span>
-</span></pre></div><div class="e"><p>Page settings shared by every page: ⚽ icon and wide layout (use the full screen width).</p></div></div><div class="row"><div class="c"><pre class="code"><span class="ln">14
-15
+</span></pre></div><div class="e"><p><b>Imports</b> and the folder that holds the page files.</p></div></div><div class="row"><div class="c"><pre class="code"><span class="ln">12
+13
+14</span><span class="src"><span class="n">st</span><span class="o">.</span><span class="n">set_page_config</span><span class="p">(</span><span class="n">page_icon</span><span class="o">=</span><span class="s2">":material/sports_soccer:"</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"wide"</span><span class="p">)</span>
+
+<span class="c1"># Fair value check (iteration-3 model) opens first; the iteration-1 estimator is one click away.</span>
+</span></pre></div><div class="e"><p>Page settings shared by every page: ⚽ icon and wide layout (use the full screen width).</p></div></div><div class="row"><div class="c"><pre class="code"><span class="ln">15
 16
 17
 18
-19</span><span class="src"><span class="n">page</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">navigation</span><span class="p">([</span>
-    <span class="n">st</span><span class="o">.</span><span class="n">Page</span><span class="p">(</span><span class="n">PAGES</span> <span class="o">/</span> <span class="s2">"estimate.py"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Estimate a value"</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">":material/euro:"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+19
+20
+21</span><span class="src"><span class="n">page</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="n">navigation</span><span class="p">([</span>
     <span class="n">st</span><span class="o">.</span><span class="n">Page</span><span class="p">(</span><span class="n">PAGES</span> <span class="o">/</span> <span class="s2">"fair_value_check.py"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Fair value check"</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">":material/balance:"</span><span class="p">,</span>
-            <span class="n">url_path</span><span class="o">=</span><span class="s2">"fair-value"</span><span class="p">),</span>
+            <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">st</span><span class="o">.</span><span class="n">Page</span><span class="p">(</span><span class="n">PAGES</span> <span class="o">/</span> <span class="s2">"estimate.py"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Estimate a value"</span><span class="p">,</span> <span class="n">icon</span><span class="o">=</span><span class="s2">":material/euro:"</span><span class="p">,</span>
+            <span class="n">url_path</span><span class="o">=</span><span class="s2">"estimate"</span><span class="p">),</span>
 <span class="p">],</span> <span class="n">position</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
 <span class="n">page</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-</span></pre></div><div class="e"><p><b>Navigation:</b> a bar at the top with two pages.</p><ul><li><b>Estimate a value</b> (<code>estimate.py</code>, the default page): the Task 3 model explained below.</li><li><b>Fair value check</b> (<code>fair_value_check.py</code>, address <code>/fair-value</code>): the later iteration-3 model's 2026 results, read from precomputed tables (<code>models/fv_*</code>), so this page trains and scores nothing.</li></ul><p><code>page.run()</code> runs the chosen page's script.</p></div></div><h3 class="file" id="app-app-pages-estimate-py">app/app_pages/estimate.py</h3><p class="purpose">Page Estimate a value: estimate tab and how-the-model-works tab. Every line is shown.</p><div class="row"><div class="c"><pre class="code"><span class="ln">1
+</span></pre></div><div class="e"><p><b>Navigation:</b> a bar at the top with two pages.</p><ul><li><b>Estimate a value</b> (<code>estimate.py</code>, address <code>/estimate</code>): the Task 3 model explained below.</li><li><b>Fair value check</b> (<code>fair_value_check.py</code>, the default page the app opens on): the later iteration-3 model's 2026 results, read from precomputed tables (<code>models/fv_*</code>), so this page trains and scores nothing.</li></ul><p><code>page.run()</code> runs the chosen page's script.</p></div></div><h3 class="file" id="app-app-pages-estimate-py">app/app_pages/estimate.py</h3><p class="purpose">Page Estimate a value: estimate tab and how-the-model-works tab. Every line is shown.</p><div class="row"><div class="c"><pre class="code"><span class="ln">1
 2
 3
 4</span><span class="src"><span class="sd">"""Page "Estimate a value" (iteration-1 model; plan item B-M6). The app's entry point is app/streamlit_app.py.</span>
