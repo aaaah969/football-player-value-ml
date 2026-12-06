@@ -1,0 +1,23 @@
+{
+  "fold 1": {
+    "train years": [
+      2022,
+      2023
+    ],
+    "validate year": 2024,
+    "train rows": 52503,
+    "validate rows": 26186,
+    "validate players also in train %": 91.1
+  },
+  "fold 2": {
+    "train years": [
+      2022,
+      2023,
+      2024
+    ],
+    "validate year": 2025,
+    "train rows": 78689,
+    "validate rows": 18243,
+    "validate players also in train %": 92.9
+  }
+}

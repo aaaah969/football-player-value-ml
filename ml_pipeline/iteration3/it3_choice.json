@@ -1,0 +1,43 @@
+{
+  "model": "LightGBM tuned",
+  "members": [
+    "LightGBM tuned"
+  ],
+  "params": {
+    "LightGBM": {
+      "cat_smooth": 30,
+      "colsample_bytree": 0.9,
+      "learning_rate": 0.014906121385323268,
+      "min_child_samples": 10,
+      "min_data_per_group": 100,
+      "n_estimators": 1000,
+      "num_leaves": 127,
+      "objective": "regression_l1",
+      "reg_lambda": 1.0,
+      "subsample": 0.85,
+      "subsample_freq": 1
+    }
+  },
+  "rule": "blend only if it beats the best single model on both folds",
+  "range_check": {
+    "calibrated on": "2024 validation errors (fold 1)",
+    "checked on": "2025 validation (fold 2)",
+    "overall coverage %": 81.0,
+    "leagues in 75-85%": 18,
+    "leagues": 33,
+    "lowest league": [
+      "C1",
+      63.5
+    ],
+    "highest league": [
+      "JAP1",
+      92.5
+    ],
+    "per player type %": {
+      "age <= 21": 79.5,
+      "no history": 79.2,
+      "rest": 81.3
+    },
+    "median high/low ratio": 3.09
+  }
+}

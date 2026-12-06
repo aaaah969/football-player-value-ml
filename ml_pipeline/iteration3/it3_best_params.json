@@ -1,0 +1,43 @@
+{
+  "LightGBM": {
+    "cat_smooth": 30,
+    "colsample_bytree": 0.9,
+    "learning_rate": 0.014906121385323268,
+    "min_child_samples": 10,
+    "min_data_per_group": 100,
+    "n_estimators": 1000,
+    "num_leaves": 127,
+    "objective": "regression_l1",
+    "reg_lambda": 1.0,
+    "subsample": 0.85,
+    "subsample_freq": 1
+  },
+  "HistGB": {
+    "l2_regularization": 0.1,
+    "learning_rate": 0.03149847383675435,
+    "loss": "absolute_error",
+    "max_features": 0.8,
+    "max_iter": 1000,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20
+  },
+  "XGBoost": {
+    "colsample_bytree": 0.9,
+    "learning_rate": 0.028580510658069373,
+    "max_depth": 8,
+    "min_child_weight": 5,
+    "n_estimators": 1500,
+    "objective": "reg:absoluteerror",
+    "reg_lambda": 10.0,
+    "subsample": 0.7
+  },
+  "CatBoost": {
+    "bagging_temperature": 0.5,
+    "depth": 8,
+    "iterations": 2500,
+    "l2_leaf_reg": 10,
+    "learning_rate": 0.05045461670694084,
+    "loss_function": "RMSE",
+    "random_strength": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "10 spread model + league x type, shrink k=300",
+  "A coverage %": NaN,
+  "A leagues in 75-85%": NaN,
+  "A leagues": NaN,
+  "A lowest": NaN,
+  "A highest": NaN,
+  "A worst type gap": NaN,
+  "A high/low ratio": NaN,
+  "B coverage %": 78.63290029052239,
+  "B leagues in 75-85%": 19,
+  "B leagues": 33,
+  "B lowest": 63.08724832214765,
+  "B highest": 91.44385026737967,
+  "B worst type gap": 1.467603434816553,
+  "B high/low ratio": 2.6691064288596085
+}

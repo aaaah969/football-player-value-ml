@@ -1,0 +1,134 @@
+{
+  "audits": {
+    "2022": {
+      "ref": "2022-06-12",
+      "value_cut": "2021-06-12",
+      "max_valuation_date_used": "2021-06-12",
+      "max_match_date_used": "2022-05-29",
+      "max_club_game_date_used": "2022-05-22",
+      "cleaning": {
+        "valuations_zero_dropped": 1,
+        "teammates_value_missing": 1148,
+        "club_results_missing": 13906,
+        "players_not_in_players_csv": 10,
+        "label_date_max": "2022-06-12"
+      }
+    },
+    "2023": {
+      "ref": "2023-06-12",
+      "value_cut": "2022-06-12",
+      "max_valuation_date_used": "2022-06-12",
+      "max_match_date_used": "2023-06-11",
+      "max_club_game_date_used": "2023-06-07",
+      "cleaning": {
+        "valuations_zero_dropped": 1,
+        "teammates_value_missing": 988,
+        "club_results_missing": 15243,
+        "players_not_in_players_csv": 6,
+        "label_date_max": "2023-06-12"
+      }
+    },
+    "2024": {
+      "ref": "2024-06-12",
+      "value_cut": "2023-06-13",
+      "max_valuation_date_used": "2023-06-13",
+      "max_match_date_used": "2024-06-02",
+      "max_club_game_date_used": "2024-06-02",
+      "cleaning": {
+        "valuations_zero_dropped": 0,
+        "teammates_value_missing": 928,
+        "club_results_missing": 15557,
+        "players_not_in_players_csv": 3,
+        "label_date_max": "2024-06-12"
+      }
+    },
+    "2025": {
+      "ref": "2025-06-12",
+      "value_cut": "2024-06-12",
+      "max_valuation_date_used": "2024-06-12",
+      "max_match_date_used": "2025-06-01",
+      "max_club_game_date_used": "2025-06-12",
+      "cleaning": {
+        "valuations_zero_dropped": 0,
+        "teammates_value_missing": 710,
+        "club_results_missing": 6508,
+        "players_not_in_players_csv": 1,
+        "label_date_max": "2025-06-12"
+      }
+    },
+    "2026": {
+      "ref": "2026-06-12",
+      "value_cut": "2025-06-12",
+      "max_valuation_date_used": "2025-06-12",
+      "max_match_date_used": "2026-06-12",
+      "max_club_game_date_used": "2026-06-01",
+      "cleaning": {
+        "valuations_zero_dropped": 0,
+        "teammates_value_missing": 670,
+        "club_results_missing": 4797,
+        "players_not_in_players_csv": 0,
+        "label_date_max": "2026-06-12"
+      }
+    }
+  },
+  "cleaning": {
+    "2022": {
+      "rows": 25604,
+      "not in players.csv (no birth date/profile)": 10,
+      "height < 150 cm -> missing or unknown": 458,
+      "league unknown (flag no_league)": 4936,
+      "no value history (flag has_prev_value = 0)": 2476,
+      "teammates' value missing": 1148,
+      "club results missing (flag has_club_results = 0)": 13906,
+      "valuations of 0 dropped": 1
+    },
+    "2023": {
+      "rows": 26899,
+      "not in players.csv (no birth date/profile)": 6,
+      "height < 150 cm -> missing or unknown": 602,
+      "league unknown (flag no_league)": 5515,
+      "no value history (flag has_prev_value = 0)": 2357,
+      "teammates' value missing": 988,
+      "club results missing (flag has_club_results = 0)": 15243,
+      "valuations of 0 dropped": 1
+    },
+    "2024": {
+      "rows": 26186,
+      "not in players.csv (no birth date/profile)": 3,
+      "height < 150 cm -> missing or unknown": 753,
+      "league unknown (flag no_league)": 5474,
+      "no value history (flag has_prev_value = 0)": 2086,
+      "teammates' value missing": 928,
+      "club results missing (flag has_club_results = 0)": 15557,
+      "valuations of 0 dropped": 0
+    },
+    "2025": {
+      "rows": 18243,
+      "not in players.csv (no birth date/profile)": 1,
+      "height < 150 cm -> missing or unknown": 461,
+      "league unknown (flag no_league)": 4638,
+      "no value history (flag has_prev_value = 0)": 1235,
+      "teammates' value missing": 710,
+      "club results missing (flag has_club_results = 0)": 6508,
+      "valuations of 0 dropped": 0
+    },
+    "2026": {
+      "rows": 19364,
+      "not in players.csv (no birth date/profile)": 0,
+      "height < 150 cm -> missing or unknown": 753,
+      "league unknown (flag no_league)": 3355,
+      "no value history (flag has_prev_value = 0)": 1520,
+      "teammates' value missing": 670,
+      "club results missing (flag has_club_results = 0)": 4797,
+      "valuations of 0 dropped": 0
+    }
+  },
+  "guard_state": {
+    "test_fingerprint": "e8d57d253da82391ea6fda3f09af64da21a35985f89ba77250ff4c300fed51d9",
+    "n_test": 19364,
+    "test_touches": 0,
+    "duplicates_dropped": 0,
+    "split": "time",
+    "created": "2026-12-06"
+  }
+}

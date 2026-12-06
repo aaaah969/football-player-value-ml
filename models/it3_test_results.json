@@ -1,0 +1,27 @@
+{
+  "test rows": 19364,
+  "model": "LightGBM (iteration 3), trained on 2022-2025 snapshots",
+  "median APE %": 25.2333063969922,
+  "R2 (log)": 0.8756644694824635,
+  "MAE (log)": 0.3811282288932728,
+  "copy last year: median APE %": 33.33333333333356,
+  "copy last year: R2 (log)": 0.7371272445466147,
+  "median log bias (actual - pred)": -0.012669498139292301,
+  "off by > 2x %": 15.52365213798802,
+  "80% range coverage %": 78.74406114439165,
+  "coverage by player type %": {
+    "age <= 21": 78.64,
+    "no history": 77.89,
+    "rest": 78.83
+  },
+  "leagues (>= 200 players) in 75-85%": 16,
+  "leagues (>= 200 players)": 33,
+  "median range high/low": 2.720293505312744,
+  "goals": {
+    "median APE <= 30%": true,
+    "R2 >= 0.85": true,
+    "beats copy baseline": true,
+    "coverage 75-85% overall": true,
+    "coverage 75-85% every player type": true
+  }
+}

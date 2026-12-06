@@ -1,0 +1,195 @@
+{
+  "schema_version": "1",
+  "created": "2026-12-06",
+  "shape": {
+    "n_rows": 96932,
+    "n_cols": 13,
+    "memory_mb": 11.67,
+    "sampled": false,
+    "sample_rows": null
+  },
+  "target": {
+    "name": "log_value",
+    "task": "regression",
+    "n_classes": null,
+    "class_balance": null,
+    "minority_frac": null
+  },
+  "columns": {
+    "player_id": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 32544,
+      "unique_frac": 0.3357,
+      "min": 215.0,
+      "median": 403690.0,
+      "max": 1404746.0,
+      "skew": 0.5388,
+      "outlier_frac": 0.0017
+    },
+    "ref_date": {
+      "kind": "datetime",
+      "missing_frac": 0.0,
+      "n_unique": 4,
+      "unique_frac": 0.0,
+      "start": "2022-06-12",
+      "end": "2025-06-12"
+    },
+    "log_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 149,
+      "unique_frac": 0.0015,
+      "min": 9.2104,
+      "median": 12.8992,
+      "max": 19.1138,
+      "skew": 0.5468,
+      "outlier_frac": 0.0383
+    },
+    "prev_log_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0841,
+      "n_unique": 153,
+      "unique_frac": 0.0016,
+      "min": 9.2104,
+      "median": 12.8992,
+      "max": 19.0085,
+      "skew": 0.5676,
+      "outlier_frac": 0.0438
+    },
+    "prev_days_old": {
+      "kind": "numeric",
+      "missing_frac": 0.0841,
+      "n_unique": 953,
+      "unique_frac": 0.0098,
+      "min": 0.0,
+      "median": 76.0,
+      "max": 5424.0,
+      "skew": 7.0744,
+      "outlier_frac": 0.0252
+    },
+    "games_12m": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 60,
+      "unique_frac": 0.0006,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 59.0,
+      "skew": 1.9098,
+      "outlier_frac": 0.2183
+    },
+    "minutes_12m": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 3848,
+      "unique_frac": 0.0397,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 5070.0,
+      "skew": 2.3278,
+      "outlier_frac": 0.2277
+    },
+    "nat_team_games_to_date": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1,
+      "unique_frac": 0.0,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0,
+      "skew": null,
+      "outlier_frac": 0.0
+    },
+    "age": {
+      "kind": "numeric",
+      "missing_frac": 0.0002,
+      "n_unique": 8298,
+      "unique_frac": 0.0856,
+      "min": 16.0794,
+      "median": 25.8042,
+      "max": 45.3689,
+      "skew": 0.4331,
+      "outlier_frac": 0.0016
+    },
+    "height_in_cm": {
+      "kind": "numeric",
+      "missing_frac": 0.0232,
+      "n_unique": 56,
+      "unique_frac": 0.0006,
+      "min": 17.0,
+      "median": 182.0,
+      "max": 210.0,
+      "skew": -2.4961,
+      "outlier_frac": 0.002
+    },
+    "position": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 5,
+      "unique_frac": 0.0001,
+      "n_levels": 5,
+      "top": {
+        "Defender": 0.3257,
+        "Midfield": 0.2861,
+        "Attack": 0.2753,
+        "Goalkeeper": 0.1123,
+        "Missing": 0.0006
+      }
+    },
+    "foot": {
+      "kind": "categorical",
+      "missing_frac": 0.0445,
+      "n_unique": 3,
+      "unique_frac": 0.0,
+      "n_levels": 3,
+      "top": {
+        "right": 0.7151,
+        "left": 0.2483,
+        "both": 0.0366
+      }
+    },
+    "league_id": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 33,
+      "unique_frac": 0.0003,
+      "n_levels": 33,
+      "top": {
+        "UNKNOWN": 0.2121,
+        "IT1": 0.0638,
+        "TR1": 0.0534,
+        "ES1": 0.0472,
+        "PO1": 0.0425
+      }
+    }
+  },
+  "duplicates": {
+    "exact_row_frac": 0.0
+  },
+  "constant_columns": [
+    "nat_team_games_to_date"
+  ],
+  "high_cardinality_categoricals": [],
+  "datetime_columns": [
+    "ref_date"
+  ],
+  "time_col": "ref_date",
+  "group_col": "player_id",
+  "entity_candidates": [
+    "player_id",
+    "league_id"
+  ],
+  "leakage_suspects": [],
+  "traits": {
+    "n_rows": 96932,
+    "n_features": 12,
+    "task": "regression",
+    "minority_frac": null,
+    "has_datetime": true,
+    "has_groups": true,
+    "small_data": false,
+    "imbalanced": false,
+    "high_card_categoricals": []
+  }
+}

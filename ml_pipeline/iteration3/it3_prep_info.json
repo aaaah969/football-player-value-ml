@@ -1,0 +1,28 @@
+{
+  "features": 41,
+  "numeric": 33,
+  "flags": 3,
+  "categorical": 5,
+  "sklearn columns after one-hot": 225,
+  "NaN after preprocessing": 0,
+  "native category levels": {
+    "position": 5,
+    "sub_position": 14,
+    "foot": 4,
+    "league_id": 33,
+    "country_of_citizenship": 191
+  },
+  "missing share (dev)": {
+    "age": 0.0002,
+    "height_in_cm": 0.0235,
+    "prev_log_value": 0.0841,
+    "prev_days_old": 0.0841,
+    "prev_peak_log_value": 0.0841,
+    "prev_log_value_1y_before": 0.1736,
+    "prev_trend_1y": 0.1736,
+    "club_ppg": 0.5283,
+    "club_gd_pg": 0.5283,
+    "club_last_pos": 0.5283,
+    "teammates_mean_log_value_1y": 0.0389
+  }
+}

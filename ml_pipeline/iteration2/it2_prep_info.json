@@ -1,0 +1,12 @@
+{
+  "features": 48,
+  "groups": {
+    "iteration-1 kept": 23,
+    "value history": 7,
+    "multi-year form": 7,
+    "competition minutes": 5,
+    "club strength": 6
+  },
+  "model_columns": 157,
+  "nan_after_preprocessing": 0
+}

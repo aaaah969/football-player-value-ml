@@ -1,0 +1,40 @@
+{
+  "audit": {
+    "ref": "2026-06-12",
+    "value_cut": "2025-06-12",
+    "max_valuation_date_used": "2025-06-12",
+    "max_match_date_used": "2026-06-12",
+    "max_club_game_date_used": "2026-06-01",
+    "cleaning": {
+      "valuations_zero_dropped": 0,
+      "teammates_value_missing": 431,
+      "club_results_missing": 3000
+    }
+  },
+  "cleaning": {
+    "valuations with value 0 dropped": 0,
+    "teammates' value: placeholder 0 -> missing (no teammate with a past value)": 431,
+    "club results missing (club has no league game in the window)": 3000,
+    "players without value history (flag has_prev_value = 0)": 1409,
+    "players without a value 2 years back (trend missing)": 2439,
+    "dropped iteration-1 features": [
+      "age_sq (SHAP 0)",
+      "red (SHAP 0)",
+      "has_recent_games (= games > 0)"
+    ]
+  },
+  "missing_share": {
+    "contract_months_left": 0.1866,
+    "club_last_pos": 0.163,
+    "club_gd_pg": 0.163,
+    "club_ppg": 0.163,
+    "prev_trend_1y": 0.1325,
+    "prev_log_value_1y_before": 0.1325,
+    "prev_log_value": 0.0766,
+    "prev_days_old": 0.0766,
+    "prev_peak_log_value": 0.0766,
+    "height_in_cm": 0.0387,
+    "teammates_mean_log_value_1y": 0.0234
+  },
+  "n_features": 48
+}

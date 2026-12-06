@@ -1,0 +1,58 @@
+{
+  "snapshots": {
+    "2022": {
+      "players": 25604,
+      "with_value_history_%": 90.3,
+      "with_matches_12m_%": 23.3,
+      "league_known_%": 80.7,
+      "median_label_days_old": 72.0
+    },
+    "2023": {
+      "players": 26899,
+      "with_value_history_%": 91.2,
+      "with_matches_12m_%": 25.6,
+      "league_known_%": 79.5,
+      "median_label_days_old": 165.0
+    },
+    "2024": {
+      "players": 26186,
+      "with_value_history_%": 92.0,
+      "with_matches_12m_%": 26.6,
+      "league_known_%": 79.1,
+      "median_label_days_old": 22.0
+    },
+    "2025": {
+      "players": 18243,
+      "with_value_history_%": 93.2,
+      "with_matches_12m_%": 37.3,
+      "league_known_%": 74.6,
+      "median_label_days_old": 14.0
+    },
+    "2026": {
+      "players": 19364,
+      "with_value_history_%": 92.2,
+      "with_matches_12m_%": 41.8,
+      "league_known_%": 82.7,
+      "median_label_days_old": 15.0
+    }
+  },
+  "copy_baseline": {
+    "copy APE %": {
+      "2022": 33.333,
+      "2023": 30.0,
+      "2024": 33.333,
+      "2025": 33.333
+    },
+    "corr": {
+      "2022": 0.905,
+      "2023": 0.904,
+      "2024": 0.892,
+      "2025": 0.898
+    }
+  },
+  "share_2025_players_seen_before_%": 92.9,
+  "contracts_ending_after_2026_in_2025_snapshot_%": 79.5,
+  "contracts_already_expired_at_2025_%": 0.1,
+  "caps_gt0_%": 66.4,
+  "dated_national_game_%": 0.0
+}

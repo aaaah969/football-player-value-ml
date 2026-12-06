@@ -1,0 +1,11 @@
+model,median APE (%),APE std,CV R2,R2 std,MAE (log),trees,fit s/fold
+Dummy (median),82.1429,2.1429,-0.0111,0.0033,1.255,,0.3704
+Copy last year's value,35.3333,2.0917,0.7268,0.0088,0.5513,,0.0015
+Ridge,32.2845,0.5827,0.8519,0.0035,0.4441,,0.3888
+RandomForest (iter-1 tuned),27.3048,0.5584,0.8749,0.0034,0.3968,,10.7864
+HistGB iter-1 settings (early stop),26.2543,0.4741,0.8854,0.0021,0.3799,215.4,4.4211
+"HistGB no early stop, lr 0.03, 1500",25.8108,0.3446,0.8879,0.0027,0.3742,1500.0,22.4397
+"HistGB absolute error, no early stop",24.6888,0.3854,0.8832,0.0027,0.3732,1500.0,27.1596
+HistGB tuned,24.5642,0.6538,0.8848,0.0035,0.3719,1500.0,29.0731
+"HistGB tuned, other folds (seed 7)",24.5075,0.5316,0.8849,0.0037,0.3714,1500.0,29.3361
+"HistGB no early stop, other folds (seed 7)",25.5766,0.5741,0.8892,0.0024,0.372,1500.0,14.1739

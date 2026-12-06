@@ -44,6 +44,7 @@ Model rationale:
 - Gate B: approved 2026-12-04
 - Gate C: approved 2026-12-04
 - Gate D: approved 2026-12-04
+- New test strategy approved by the user 2026-12-05 (applies to a NEW test set only; the iteration-1 test lock stays closed): the upgrade round needs its own locked test; no newer Transfermarkt data exists (updates paused, valuations end 2026-06-12), so the user chose a temporal holdout, now run as iteration 3 (`ml_pipeline/iteration3/PIPELINE.md`: train on yearly snapshots 2022-2025, score the 2026-06-12 snapshot once under its own guard record). Reworded 2026-12-06 with the user's OK: the earlier wording reopened the iteration-1 lock, and two test-suite runs re-scored the old test set (touches 2 and 3 below, same frozen model, R2 0.7335, no choice made from it)
 
 ## Figures
 - Figure 01_missingness.png: 13 of 26 columns have missing values; worst is current_national_team_id at 86.7%.
@@ -94,3 +95,12 @@ Model rationale:
 - The 40% error goal needs new information: the previous market value (from `player_valuations.csv`, dated ≤ reference date − 365 days) or youth-team data. That needs a new test strategy agreed with the user (a new locked split), not a second look at this test set.
 - Optional (plan B-S2): temporal holdout, train at 2025-06-12 and test on 2026 values.
 - Report note (`WHAT_WE_CHANGED.md` → Notes to resolve): the downloaded appearances snapshot (2026-09-05) is later than players.csv; features use only dates ≤ 2026-06-12.
+
+## Iteration 2 (upgrade, started 2026-12-05)
+Recorded separately in `ml_pipeline/iteration2/PIPELINE.md` (steps, contract v2, figures, its own gate lines).
+This iteration-1 record, its figures and `.guard_state.json` stay unchanged.
+
+## Iteration 3 (honest temporal test, started 2026-12-06)
+Recorded separately in `ml_pipeline/iteration3/PIPELINE.md` (yearly snapshots 2022–2025 for development, 2026-06-12 tested once; contract v3, its own gate lines and guard state).
+- Step 14 final test: r2_score=0.7335 (touch 2, 2026-12-06)
+- Step 14 final test: r2_score=0.7335 (touch 3, 2026-12-06)

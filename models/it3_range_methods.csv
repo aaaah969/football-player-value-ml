@@ -1,0 +1,11 @@
+method,A coverage %,A leagues in 75-85%,A leagues,A lowest,A highest,A worst type gap,A high/low ratio,B coverage %,B leagues in 75-85%,B leagues,B lowest,B highest,B worst type gap,B high/low ratio
+1 type only (no league),78.8,13.0,32.0,51.3,92.3,2.15,2.78,80.98,11,33,55.51,96.44,1.54,2.88
+"2 league x type, plain",78.1,17.0,32.0,66.3,87.52,4.05,2.92,80.98,18,33,63.5,92.48,1.29,3.09
+"3 league x type, shrink k=100",78.48,18.0,32.0,66.15,86.93,2.63,2.86,81.41,16,33,61.22,92.48,1.78,3.09
+"4 league x type, shrink k=300",78.75,18.0,32.0,62.39,88.15,1.86,2.83,81.48,16,33,59.7,92.28,1.66,3.06
+"5 league x type, shrink k=1000",78.84,19.0,32.0,57.71,90.03,2.15,2.81,81.44,13,33,57.03,93.89,1.72,2.96
+"6 plain, 2 years of errors",,,,,,,,81.3,16,33,65.02,91.18,1.78,3.14
+"7 shrink k=300, 2 years",,,,,,,,81.55,16,33,62.36,91.41,1.73,3.12
+"8 shrink k=1000, 2 years",,,,,,,,81.36,13,33,58.56,92.62,1.72,3.01
+9 spread model,,,,,,,,78.44,16,33,63.09,94.39,1.82,2.66
+"10 spread model + league x type, shrink k=300",,,,,,,,78.63,19,33,63.09,91.44,1.47,2.67

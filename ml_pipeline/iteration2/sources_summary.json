@@ -1,0 +1,29 @@
+{
+  "players_in_scope": 18404,
+  "player_valuations": {
+    "rows": 656301,
+    "rows_scope_players": 294518,
+    "date_min": "2000-01-20",
+    "date_max": "2026-06-12",
+    "share_scope_with_value_le_ref_minus_365d": 0.9234,
+    "share_scope_with_value_le_ref_minus_730d": 0.8675,
+    "duplicated_player_date": 0
+  },
+  "games": {
+    "rows": 88958,
+    "date_min": "2006-06-09",
+    "date_max": "2026-07-06",
+    "domestic_league_games_last_12m": 8102,
+    "rows_after_ref_date": 83
+  },
+  "clubs": {
+    "rows": 796,
+    "columns_not_allowed": [
+      "total_market_value (contains the player's own value)"
+    ]
+  },
+  "appearances_le_ref": {
+    "rows": 1892193,
+    "date_max": "2026-06-12"
+  }
+}

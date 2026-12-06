@@ -1,0 +1,26 @@
+name,age,position,league_id,actual_eur,pred_eur,prev_days_old,games,has_prev_value,err_LightGBM tuned,prev_value_eur
+Oskar Wójcik,22.894,Defender,PL1,5000000.0,108815.782,6.0,0.0,1,-3.828,25000.0
+Santiago Beltrán,21.687,Goalkeeper,ARG1,9000000.0,223125.677,,0.0,0,-3.697,
+Nicolás Barros Schelotto,19.721,Midfield,ARG1,6000000.0,156020.966,,0.0,0,-3.65,
+Benjamin Arthur,20.674,Defender,GB1,100000.0,3465434.986,,9.0,0,3.545,
+Ignacio Ovando,18.954,Defender,ARG1,6000000.0,181984.014,,0.0,0,-3.496,
+Saïmon Bouabré,20.03,Midfield,SA1,15000000.0,522249.802,9.0,0.0,1,-3.358,300000.0
+Rodrigo Auzmendi,25.44,Attack,ARG1,3000000.0,107238.368,35.0,0.0,1,-3.331,100000.0
+Gabriel Mec,18.168,Midfield,BRA1,16000000.0,622958.385,,0.0,0,-3.246,
+Daniel Pandula,22.418,Attack,TS1,10000.0,256068.135,174.0,0.0,1,3.243,150000.0
+André,19.978,Midfield,BRA1,16000000.0,659845.176,,0.0,0,-3.188,
+Tomás Aranda,19.094,Midfield,ARG1,9000000.0,378225.468,,0.0,0,-3.169,
+Tobías Andrada,19.357,Midfield,ARG1,9000000.0,389075.928,,0.0,0,-3.141,
+Carvalheira,27.047,Midfield,BRA1,2500000.0,110886.469,197.0,0.0,1,-3.116,50000.0
+Adri Mehmeti,17.183,Midfield,MLS1,6000000.0,292811.059,,0.0,0,-3.02,
+Cavan Sullivan,16.704,Midfield,MLS1,4500000.0,227936.756,,0.0,0,-2.983,
+Sebastián Rodríguez,18.746,Midfield,MEX1,25000.0,486726.603,,0.0,0,2.969,
+Sabri Dahal,18.283,Attack,SA1,2500000.0,142668.457,,0.0,0,-2.864,
+Juan Rengifo,21.194,Midfield,COL1,5000000.0,288174.793,,0.0,0,-2.854,
+Elias Benkara,19.121,Defender,L1,50000.0,861133.013,,0.0,0,2.846,
+Nicolás Bolcato,22.1,Goalkeeper,ARG1,2200000.0,135836.559,,0.0,0,-2.785,
+Tiziano Perrotta,19.546,Attack,ARG1,2000000.0,123750.981,,0.0,0,-2.783,
+Manu Duah,21.018,Defender,MLS1,3500000.0,229223.871,,0.0,0,-2.726,
+Aiden Hezarkhani,18.957,Attack,MLS1,3000000.0,199319.771,,0.0,0,-2.711,
+Abubacarr Sedi Kinteh,19.532,Defender,NO1,7000000.0,467351.386,,0.0,0,-2.707,
+Mikel Amondarain,21.429,Midfield,ARG1,3500000.0,240333.376,,0.0,0,-2.678,

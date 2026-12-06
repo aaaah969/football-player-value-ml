@@ -1,0 +1,12 @@
+experiment,n numeric,new numeric,CV R2 mean,CV R2 std,median APE (%),trees used (mean),fit s/fold
+A. baseline (26 features),16,0,0.7256,0.0046,47.8436,182.6,2.938
+B. + previous value (<= ref-365d) + trend,23,7,0.8763,0.0051,27.224,185.2,2.9099
+C. + older form (year 2) + career totals,23,7,0.7471,0.0043,45.4915,190.6,3.4594
+"D. + minutes by competition type (cups, intl, nat. team)",21,5,0.7331,0.0045,46.7171,189.2,2.8041
+"E. + club strength (results, teammates' value 1y ago)",20,4,0.769,0.0026,41.8463,185.0,3.0152
+F. all new features (B+C+D+E),39,23,0.8851,0.0048,26.4147,199.8,3.5841
+"G. F + target encoding (league, country) in-fold",39,23,0.8835,0.0045,26.6228,179.2,1.723
+"H. F + no early stopping, lr 0.03, 1500 trees",39,23,0.887,0.0038,25.9453,1500.0,18.7607
+"I. A + no early stopping, lr 0.03, 1500 trees",16,0,0.7266,0.0058,47.5544,1500.0,15.2701
+J. F + absolute error loss,39,23,0.8779,0.0067,25.3492,323.4,5.7726
+X. LEAK CHECK: last value <= ref date (forbidden),17,1,0.9992,0.0003,0.0882,114.8,2.3991

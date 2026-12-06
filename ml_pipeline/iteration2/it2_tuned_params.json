@@ -1,0 +1,9 @@
+{
+  "l2_regularization": 1.0,
+  "learning_rate": 0.03375561626711095,
+  "loss": "absolute_error",
+  "max_features": 0.5,
+  "max_iter": 1500,
+  "max_leaf_nodes": 63,
+  "min_samples_leaf": 80
+}

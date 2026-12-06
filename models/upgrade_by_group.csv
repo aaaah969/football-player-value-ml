@@ -1,0 +1,19 @@
+model,group,players,OOF R2,median APE (%)
+baseline,all,14723,0.7257,47.837
+baseline,no match data,8099,0.4957,49.7902
+baseline,with match data,6624,0.7772,45.6069
+baseline,no previous value,1106,0.4046,62.6057
+baseline,age < 21,1752,0.6405,60.8541
+baseline,ARG1,718,0.2904,64.5346
+all new features,all,14723,0.8852,26.3875
+all new features,no match data,8099,0.7753,29.0401
+all new features,with match data,6624,0.9169,23.5328
+all new features,no previous value,1106,0.4973,55.3377
+all new features,age < 21,1752,0.7579,49.0353
+all new features,ARG1,718,0.698,38.4737
+F + separate no-match model,all,14723,0.8801,26.7275
+F + separate no-match model,no match data,8099,0.7605,29.9976
+F + separate no-match model,with match data,6624,0.9169,23.5328
+F + separate no-match model,no previous value,1106,0.4639,53.7464
+F + separate no-match model,age < 21,1752,0.7423,49.5521
+F + separate no-match model,ARG1,718,0.6915,39.0689

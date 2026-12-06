@@ -1,0 +1,28 @@
+{
+  "copy_last_year": {
+    "R2": 0.7903,
+    "median_APE_pct": 33.3,
+    "players": 16995
+  },
+  "corr_prev_value": 0.895,
+  "corr_teammates_value": 0.403,
+  "share_no_history": 0.0766,
+  "leagues_low_match_coverage": [
+    "COL1",
+    "JAP1",
+    "AUS1",
+    "RSK1",
+    "ARG1",
+    "MLS1",
+    "MEX1",
+    "SA1",
+    "BRA1",
+    "UNKNOWN",
+    "SER1",
+    "SE1",
+    "RO1",
+    "PL1",
+    "TS1",
+    "NO1"
+  ]
+}

@@ -1,0 +1,6 @@
+method,coverage (%),leagues in 75-85%,leagues,lowest league (%),highest league (%),no history (%),age <= 21 (%),rest (%),median high/low ratio
+A one global range,80.05,11,33,63.11,95.11,49.75,62.9,84.06,3.11
+B per league,79.71,33,33,78.29,80.65,49.33,62.82,83.71,2.77
+C per league x player type,79.64,33,33,75.71,83.95,80.27,79.67,79.58,2.59
+D spread model,80.09,32,33,71.94,84.43,81.26,79.34,80.04,2.73
+E spread model + per league,79.94,33,33,78.22,81.07,80.7,79.17,79.94,2.73

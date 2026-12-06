@@ -1,0 +1,406 @@
+{
+  "schema_version": "1",
+  "created": "2026-12-05",
+  "shape": {
+    "n_rows": 18404,
+    "n_cols": 32,
+    "memory_mb": 4.92,
+    "sampled": false,
+    "sample_rows": null
+  },
+  "target": {
+    "name": "log_value",
+    "task": "regression",
+    "n_classes": null,
+    "class_balance": null,
+    "minority_frac": null
+  },
+  "columns": {
+    "age": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 6326,
+      "unique_frac": 0.3437,
+      "min": 16.178,
+      "median": 26.1191,
+      "max": 45.6975,
+      "skew": 0.4315,
+      "outlier_frac": 0.003
+    },
+    "contract_months_left": {
+      "kind": "numeric",
+      "missing_frac": 0.1866,
+      "n_unique": 125,
+      "unique_frac": 0.0068,
+      "min": 0.0,
+      "median": 18.6268,
+      "max": 108.5742,
+      "skew": 0.6505,
+      "outlier_frac": 0.0144
+    },
+    "international_caps": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 157,
+      "unique_frac": 0.0085,
+      "min": 0.0,
+      "median": 2.0,
+      "max": 233.0,
+      "skew": 3.4857,
+      "outlier_frac": 0.1151
+    },
+    "league_id": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 33,
+      "unique_frac": 0.0018,
+      "n_levels": 33,
+      "top": {
+        "UNKNOWN": 0.1192,
+        "ARG1": 0.0487,
+        "MLS1": 0.0431,
+        "GB1": 0.0376,
+        "BRA1": 0.0346
+      }
+    },
+    "position": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 5,
+      "unique_frac": 0.0003,
+      "n_levels": 5,
+      "top": {
+        "Defender": 0.3281,
+        "Midfield": 0.2859,
+        "Attack": 0.2753,
+        "Goalkeeper": 0.1091,
+        "Unknown": 0.0016
+      }
+    },
+    "games": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 60,
+      "unique_frac": 0.0033,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 60.0,
+      "skew": 1.4481,
+      "outlier_frac": 0.0568
+    },
+    "minutes": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2936,
+      "unique_frac": 0.1595,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 4970.0,
+      "skew": 1.8409,
+      "outlier_frac": 0.1349
+    },
+    "prev_log_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0766,
+      "n_unique": 118,
+      "unique_frac": 0.0064,
+      "min": 9.2104,
+      "median": 13.3047,
+      "max": 19.1138,
+      "skew": 0.4333,
+      "outlier_frac": 0.0094
+    },
+    "prev_days_old": {
+      "kind": "numeric",
+      "missing_frac": 0.0766,
+      "n_unique": 273,
+      "unique_frac": 0.0148,
+      "min": 0.0,
+      "median": 14.0,
+      "max": 4892.0,
+      "skew": 7.5157,
+      "outlier_frac": 0.0398
+    },
+    "prev_peak_log_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0766,
+      "n_unique": 148,
+      "unique_frac": 0.008,
+      "min": 9.2104,
+      "median": 13.8155,
+      "max": 19.1138,
+      "skew": 0.3072,
+      "outlier_frac": 0.0041
+    },
+    "prev_n_valuations": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 51,
+      "unique_frac": 0.0028,
+      "min": 0.0,
+      "median": 12.0,
+      "max": 50.0,
+      "skew": 0.6986,
+      "outlier_frac": 0.006
+    },
+    "prev_log_value_1y_before": {
+      "kind": "numeric",
+      "missing_frac": 0.1325,
+      "n_unique": 117,
+      "unique_frac": 0.0064,
+      "min": 9.2104,
+      "median": 13.1224,
+      "max": 19.0085,
+      "skew": 0.3857,
+      "outlier_frac": 0.02
+    },
+    "prev_trend_1y": {
+      "kind": "numeric",
+      "missing_frac": 0.1325,
+      "n_unique": 1894,
+      "unique_frac": 0.1029,
+      "min": -2.4849,
+      "median": 0.0,
+      "max": 7.09,
+      "skew": 1.6638,
+      "outlier_frac": 0.0723
+    },
+    "has_prev_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2,
+      "unique_frac": 0.0001,
+      "min": 0.0,
+      "median": 1.0,
+      "max": 1.0,
+      "skew": -3.1853,
+      "outlier_frac": 0.0
+    },
+    "games_y2": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 60,
+      "unique_frac": 0.0033,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 59.0,
+      "skew": 1.6893,
+      "outlier_frac": 0.1923
+    },
+    "minutes_y2": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2722,
+      "unique_frac": 0.1479,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 4942.0,
+      "skew": 2.0686,
+      "outlier_frac": 0.1988
+    },
+    "goals_y2": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 36,
+      "unique_frac": 0.002,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 49.0,
+      "skew": 6.5721,
+      "outlier_frac": 0.0
+    },
+    "assists_y2": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 24,
+      "unique_frac": 0.0013,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 26.0,
+      "skew": 4.8518,
+      "outlier_frac": 0.0
+    },
+    "career_games": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 528,
+      "unique_frac": 0.0287,
+      "min": 0.0,
+      "median": 4.0,
+      "max": 665.0,
+      "skew": 2.4874,
+      "outlier_frac": 0.1177
+    },
+    "career_minutes": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 6490,
+      "unique_frac": 0.3526,
+      "min": 0.0,
+      "median": 141.0,
+      "max": 54203.0,
+      "skew": 2.8116,
+      "outlier_frac": 0.1305
+    },
+    "career_years": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2345,
+      "unique_frac": 0.1274,
+      "min": 0.0,
+      "median": 0.8323,
+      "max": 13.9357,
+      "skew": 1.3328,
+      "outlier_frac": 0.0496
+    },
+    "min12_domestic_cup": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 537,
+      "unique_frac": 0.0292,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 922.0,
+      "skew": 3.3871,
+      "outlier_frac": 0.0
+    },
+    "min12_domestic_league": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2488,
+      "unique_frac": 0.1352,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 3420.0,
+      "skew": 1.8452,
+      "outlier_frac": 0.1578
+    },
+    "min12_international_cup": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 623,
+      "unique_frac": 0.0339,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 1530.0,
+      "skew": 6.2592,
+      "outlier_frac": 0.0
+    },
+    "min12_national_team_competition": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 163,
+      "unique_frac": 0.0089,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 690.0,
+      "skew": 13.6658,
+      "outlier_frac": 0.0
+    },
+    "min12_other": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 795,
+      "unique_frac": 0.0432,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 2102.0,
+      "skew": 4.4192,
+      "outlier_frac": 0.0
+    },
+    "teammates_mean_log_value_1y": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 9318,
+      "unique_frac": 0.5063,
+      "min": 0.0,
+      "median": 13.443,
+      "max": 17.2259,
+      "skew": -4.2856,
+      "outlier_frac": 0.0336
+    },
+    "club_ppg": {
+      "kind": "numeric",
+      "missing_frac": 0.163,
+      "n_unique": 271,
+      "unique_frac": 0.0147,
+      "min": 0.3125,
+      "median": 1.3125,
+      "max": 2.6176,
+      "skew": 0.3656,
+      "outlier_frac": 0.0036
+    },
+    "club_gd_pg": {
+      "kind": "numeric",
+      "missing_frac": 0.163,
+      "n_unique": 368,
+      "unique_frac": 0.02,
+      "min": -1.7,
+      "median": -0.0667,
+      "max": 2.5294,
+      "skew": 0.4753,
+      "outlier_frac": 0.0216
+    },
+    "club_last_pos": {
+      "kind": "numeric",
+      "missing_frac": 0.163,
+      "n_unique": 20,
+      "unique_frac": 0.0011,
+      "min": 1.0,
+      "median": 8.0,
+      "max": 20.0,
+      "skew": 0.2531,
+      "outlier_frac": 0.0
+    },
+    "LEAK_last_value_le_ref": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 106,
+      "unique_frac": 0.0058,
+      "min": 9.2104,
+      "median": 13.3047,
+      "max": 19.1138,
+      "skew": 0.4061,
+      "outlier_frac": 0.0096
+    },
+    "log_value": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 106,
+      "unique_frac": 0.0058,
+      "min": 9.2104,
+      "median": 13.3047,
+      "max": 19.1138,
+      "skew": 0.4061,
+      "outlier_frac": 0.0096
+    }
+  },
+  "duplicates": {
+    "exact_row_frac": 0.0
+  },
+  "constant_columns": [],
+  "high_cardinality_categoricals": [],
+  "datetime_columns": [],
+  "time_col": null,
+  "group_col": null,
+  "entity_candidates": [
+    "league_id"
+  ],
+  "leakage_suspects": [
+    {
+      "column": "LEAK_last_value_le_ref",
+      "reason": "|corr| with target = 1.00"
+    }
+  ],
+  "traits": {
+    "n_rows": 18404,
+    "n_features": 31,
+    "task": "regression",
+    "minority_frac": null,
+    "has_datetime": false,
+    "has_groups": false,
+    "small_data": false,
+    "imbalanced": false,
+    "high_card_categoricals": []
+  }
+}

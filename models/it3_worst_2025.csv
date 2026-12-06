@@ -1,0 +1,26 @@
+name,age,position,league_id,actual_eur,pred_eur,has_prev_value,games
+Niccolò Fortini,19.0,Defender,UNKNOWN,8500000.0,155871.0,0,0.0
+Aleksandar Stanković,20.0,Midfield,C1,11000000.0,249834.0,0,0.0
+Vitor Reis,19.0,Defender,GB1,30000000.0,835947.0,0,3.0
+Chris Rigg,18.0,Midfield,GB1,20000000.0,606750.0,1,0.0
+Jair Cunha,20.0,Defender,BRA1,13000000.0,403465.0,1,0.0
+Cyriaque Irié,20.0,Attack,FR1,8000000.0,261568.0,1,0.0
+Mateo Silvetti,19.0,Attack,ARG1,5000000.0,174971.0,0,0.0
+Chibuike Nwaiwu,22.0,Defender,A1,7000000.0,246301.0,0,0.0
+Orlando Gill,25.0,Goalkeeper,ARG1,4000000.0,153446.0,1,0.0
+Santino Andino,20.0,Midfield,ARG1,3500000.0,138988.0,0,0.0
+Leonel Pérez,21.0,Midfield,ARG1,4500000.0,180526.0,0,0.0
+Taylan Bulut,19.0,Defender,L1,5000000.0,205158.0,0,0.0
+Dorian Paloschi,20.0,Defender,UNKNOWN,10000.0,241762.0,0,0.0
+Maher Carrizo,19.0,Attack,ARG1,6000000.0,249617.0,0,0.0
+Maxi Oyedele,21.0,Midfield,PL1,4000000.0,181401.0,0,0.0
+Milton Delgado,20.0,Midfield,ARG1,5500000.0,265737.0,0,0.0
+Chido Obi,18.0,Attack,UNKNOWN,5000000.0,247939.0,0,8.0
+Matías Borgogno,27.0,Goalkeeper,ARG1,2000000.0,103893.0,1,0.0
+Kevin Lomónaco,23.0,Defender,ARG1,12000000.0,628649.0,1,0.0
+Aleksa Cvetkovic,20.0,Midfield,SER1,3000000.0,164686.0,0,0.0
+Cedric Hatenboer,20.0,Midfield,NL1,1500000.0,83678.0,0,0.0
+Keita Kosugi,19.0,Defender,SE1,2000000.0,111682.0,0,0.0
+Arthur Avom,20.0,Midfield,FR1,5000000.0,279520.0,0,0.0
+Sheyko Studer,23.0,Defender,ARG1,2000000.0,112075.0,0,0.0
+Lorenzo Scipioni,21.0,Midfield,ARG1,3500000.0,202871.0,1,0.0
