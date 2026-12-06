@@ -1,0 +1,318 @@
+# Team briefing – Project B: Football Player Market Value (ML)
+
+> **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
+> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 1
+
+---
+
+## 0. How to use this file
+
+**To read it:** go top to bottom. Sections 1–4 tell the story, 5–7 the details, 8 is the current state, 9 the decision log, 10 the viva questions.
+
+**To use it with an AI:** copy the whole file into ChatGPT, Claude or Gemini and put this prompt above it:
+
+```
+You are my teammate on a university Machine Learning project. Below is our full team briefing.
+Read it carefully. Then:
+1. Explain the project to me in simple words, step by step, as if I missed every meeting.
+2. Quiz me with the viva questions in section 10, one at a time. Wait for my answer, then correct me
+   using ONLY the facts in this file. If the file does not say something, say "not in the briefing".
+3. Never invent numbers. Every number you use must come from this file.
+```
+
+**How to update it (do this after EVERY new step or decision):**
+1. Add one row at the bottom of the **Decision log (section 9)**: date, what, why, who.
+2. If a number changed, fix it in **section 8 (Status board)** and **section 7 (What made the model better)**.
+3. If it is a new problem we hit, add a row to **section 6 (Errors)**.
+4. If it raises a new examiner question, add it to **section 10**.
+5. Change "Last updated" and add 1 to "Version" at the top. Commit together with the change itself.
+
+Rule: **never delete old rows.** If something was wrong, add a new row that corrects it. The history is our proof of honest work.
+
+---
+
+## 1. The project in one paragraph
+
+We predict a football player's **market value in euros** (a **regression** task) from public Transfermarkt data: profile (age, position, height, foot, nationality), league, contract, international caps, and the last 12 months of matches (games, minutes, goals, assists, cards). The model also gives an **80% value range** ("between €X and €Y") and a **SHAP explanation** ("league pushed the price up ×1.8, age pushed it down …"). It is live as a **Streamlit app**. Users: scouts, club recruitment staff, agents, analysts.
+
+- Repo: https://github.com/aaaah969/football-player-value-ml (public)
+- Live app: https://football-player-value-ml.streamlit.app (every push to `main` redeploys it)
+- Data: Kaggle `davidcariboo/player-scores` (= `dcaribou/transfermarkt-datasets`), snapshot to 2026-06-12
+- Base project we started from: `Anubhav1989/football-player-market-value-prediction` (MIT licence, credited)
+
+---
+
+## 2. Where everything is (short map)
+
+The full ranked file guide is in **`START_HERE.md`**. The most important parts:
+
+| What | Where |
+|---|---|
+| The 4 course notebooks (the graded work) | `notebooks/task1_…` → `task4_…` |
+| Same pipeline as Python modules (re-runnable) | `src/` (`config`, `data`, `features`, `train`, `evaluate`) + `scripts/run_all.py` |
+| The app | `app/streamlit_app.py` (screen) + `app/predictor.py` (logic, tested) |
+| Tests (run in CI on every push) | `tests/` |
+| Step-by-step pipeline record + gate approvals | `ml_pipeline/PIPELINE.md` (iteration 1), `ml_pipeline/iteration2/`, `ml_pipeline/iteration3/` |
+| Final report | `report/REPORT.md` |
+| Every line of code explained + 94 viva questions | `docs/CODE_EXPLAINED.html` (open in a browser) |
+| Upgrade plan (weaknesses + what to improve) | `docs/UPGRADE_PLAN.md` |
+| Log of every change we made | `WHAT_WE_CHANGED.md` |
+| Original author's files (kept for credit) | `original_project/` |
+
+---
+
+## 3. The story: what we did, in order
+
+We followed a strict **16-step ML pipeline** with **4 approval gates (A–D)**. Rule: nobody may train a model before the earlier steps are done and approved, and the **test set is used only once**.
+
+| Date | Phase | What happened |
+|---|---|---|
+| 2026-12-02 | Setup | Cloned the base project, new venv (Python 3.11), clean `requirements.txt` + exact `requirements-lock.txt`, smoke test, CI, README, change log, team plan. Downloaded the extra tables (appearances, valuations, clubs, games). |
+| 2026-12-03 | Day 1 baseline | Re-ran the original 8 notebooks: all published numbers reproduced (R² 0.736). Found their problems (see section 5). |
+| 2026-12-04 | **Task 1** – steps 1–4 → **Gate A** | Data inspection, cleaning, EDA, problem contract. |
+| 2026-12-04 | **Task 2** – steps 5–8 → **Gate B** | 26 leak-free features, locked 80/20 split, preprocessing learned on train only. |
+| 2026-12-04 | **Task 3** – steps 9–12 → **Gate C** | Baselines, 3 model families, 5-fold CV, tuning. |
+| 2026-12-04 | Steps 13–14 | Error analysis, then the **single test**: R² 0.733. |
+| 2026-12-04 | **Task 4** | 80% ranges, calibration, SHAP, bias check by league and nationality. |
+| 2026-12-04 | Step 15 | Streamlit app built, tested, deployed. `src/` modules + 24 tests in CI. |
+| 2026-12-04 | Step 16 → **Gate D** | Monitoring plan + wrap-up. Gates A–D approved and tagged in git (`gate-A` … `gate-D`). |
+| 2026-12-05 | Docs | Report written, files sorted (ours vs original), code explainer page + viva section. |
+| 2026-12-05 → now | **Upgrade (iterations 2 and 3)** | Found the weaknesses, added value history and club strength, now re-testing honestly on a later year (sections 7–8). |
+
+---
+
+## 4. How we did each step (simple words + key code)
+
+### Step 1–2: Look at the data (Task 1)
+- 50,149 players in `players.csv`. We kept **18,404 active players** (last season 2025) **who have a market value**.
+- The target is very skewed (a few players worth €100M+, most under €1M; skew 8.1). So we model **`log1p(value)`** (skew 0.41) and turn predictions back with `expm1`:
+  ```python
+  y = np.log1p(df["market_value_in_eur"])      # train on log scale
+  value_eur = np.expm1(model.predict(X))        # back to euros
+  ```
+- EDA findings: league, contract length, caps, position and age (an upside-down U: value peaks at 26–29) drive value.
+
+### Step 3: The problem contract
+Target, who we predict for, the **reference date 2026-06-12** (we may only use what was known on that date), the metric and the success goals:
+- **R² (log) ≥ 0.70** and **median % error ≤ 40%**, and we must beat a dummy baseline.
+
+### Step 4: Cleaning (no rows deleted)
+- 8 impossible heights (< 150 cm) → missing.
+- Missing caps → 0 plus a flag `caps_missing`. Missing league → `UNKNOWN` plus a flag `no_league`.
+- **Dropped `highest_market_value_in_eur`**: the career-peak value often *is* today's value, so it leaks the answer.
+- 0 duplicates.
+
+### Step 5–7: Features and split (Task 2)
+- From `appearances.csv`, the **last 12 months before 2026-06-12**: games, minutes, goals, assists, yellow and red cards, per-90 rates, minutes share.
+- Profile features: `age`, `age_sq` (to bend the age curve), contract months left, contract-expiring flag, international goals per cap.
+- 26 features in total; **none uses the target**.
+- **Split before anything is fitted**, with the guard library, which freezes a fingerprint of the test set:
+  ```python
+  train, _, test = guard.split(df, target="log_value", ...)   # 14,723 train / 3,681 test, seed 42
+  ```
+
+### Step 8: Preprocessing (learned on train only)
+`ColumnTransformer`:
+- numbers: median impute + `StandardScaler`;
+- categories: one-hot, with countries that have fewer than 50 training players grouped into "Other".
+
+Result: **133 columns, 0 missing values**. It sits inside a `Pipeline` with the model, so the app uses exactly the same steps.
+
+### Step 9–12: Models (Task 3)
+Every model is scored on the **same 5 cross-validation folds on train only**:
+
+| Model | CV R² | Note |
+|---|---|---|
+| Median dummy (baseline) | −0.012 | the floor |
+| Ridge (simple linear) | 0.686 | baseline to beat |
+| Random Forest (bagging) | 0.683 | overfits (train R² 0.956) |
+| **HistGradientBoosting (boosting)** | **0.723 → 0.726 tuned** | **winner** |
+
+- Tuning: `GridSearchCV` / `RandomizedSearchCV` on the train folds. It gained only **+0.002 to +0.004**.
+- Lesson: **the data, not the settings, limits the model.**
+
+### Step 13–14: Error analysis + the single test
+- Weakest cases: cheap players in Argentina and Brazil, young prospects (potential is not in the data), famous veterans, and players without match data.
+- **Test set, used once** (`guard.final_test`):
+  - **R² 0.733** (CV said 0.726, so no overfitting);
+  - MAE €1.37M; **median error 46.4%**.
+- Goals: R² ≥ 0.70 **met**, error ≤ 40% **not met**.
+
+### Task 4: Trust and explanations
+- **80% range** with **split-conformal**: prediction ÷/× **2.76** (q = 1.016 on the log scale). Out-of-fold it covers exactly 80.0% (73–84% per price band). We also compared quantile models and CQR, then chose conformal.
+- **SHAP** top drivers: league, age, minutes, contract months left, games.
+- **Bias check:** no league or nationality has a median error beyond ±20%.
+
+### Step 15: The app
+- Pick a real player or invent a "what-if" player. The app checks the inputs, then shows the estimate, the 80% range and the top reasons in plain words.
+- Logic lives in `app/predictor.py` so it can be tested: 17 tests, including "the app rebuilds the training features exactly".
+
+---
+
+## 5. What was wrong in the original project and how we fixed it
+
+| Original problem | Why it matters | Our fix |
+|---|---|---|
+| The test set was reused across notebooks | Test score becomes optimistic, because models get chosen on it | Guard library: test fingerprinted and locked, scored once |
+| Height missing values filled using ALL rows (test included) | Small leak from test into train | Imputation inside the pipeline, fitted on train only |
+| `highest_market_value_in_eur` used as a feature | It contains the answer (leak) | Dropped |
+| `red` column computed but never used | Sloppy feature handling | Documented; later dropped (SHAP 0) |
+| README promised `app.py` – the file did not exist | No working deployment | Built and deployed a tested Streamlit app |
+| No uncertainty, no explanations, no bias check | Course asks for them | Conformal ranges, SHAP, bias table |
+| Only notebooks, no reproducible pipeline | Cannot re-run reliably | `src/` modules + `run_all.py` + 24 tests in CI |
+| 100-package pip freeze full of Jupyter internals | Hard to install | Short `requirements.txt` + exact `requirements-lock.txt` |
+
+---
+
+## 6. Errors and incidents we hit (and the fix)
+
+| # | Problem | Fix |
+|---|---|---|
+| E1 | The downloaded `best_model.joblib` came from the internet (pickles can run code) | Never loaded it; we retrain everything ourselves |
+| E2 | `pip` failed with `CERTIFICATE_VERIFY_FAILED` | `--use-feature=truststore` (in the README) |
+| E3 | Windows crash `UnicodeEncodeError` (cp1252) when printing notebooks | Run with `PYTHONIOENCODING=utf-8` |
+| E4 | `appearances.csv` (needed by the features) is not in the repo, ~45 MB | Download script in the README; file ignored by git |
+| E5 | The downloaded tables are a newer snapshot (2026-09-05) than players.csv | Every feature filters dates ≤ 2026-06-12; noted in the report |
+| E6 | Model card said "800 trees" but early stopping stopped at **157** | Listed in `UPGRADE_PLAN.md` to correct; explain this in the viva |
+| E7 | Local Python 3.11 vs Streamlit Cloud Python 3.12 | App has its own pinned `app/requirements.txt`; works on both |
+| E8 | Screenshots of the live app came out blank (headless browser) | Placeholders left in the report; take real screenshots by hand |
+| E9 | Two wrong facts in the viva notes (RF features per split, number of leagues) | Corrected before publishing: RF default uses all features (tuned: 50%); app offers 32 leagues + "Other" |
+| E10 | **Upgrade, iteration 2:** its CV used all 18,404 players, the 3,681 old test players included | Its numbers are labelled **information only**; iteration 3 re-tests honestly on a later year |
+| E11 | **Test-lock incident (2026-12-06):** an approval line was worded as an "override", so two test-suite runs re-scored the old test set (`test_touches` 1 → 3) | Same frozen model, same R² 0.7335, nothing chosen from it. Line reworded with the user's OK; counter kept as an audit trail. **Say this honestly if asked.** |
+| E12 | Plan was to test on a future data release, but the source **paused updates** (data ends 2026-06-12) | Switched to a temporal holdout: train on 2022–2025, test once on 2026 |
+
+---
+
+## 7. What made the model better (and what did not)
+
+### Iteration 1 (the graded model)
+| Change | Effect |
+|---|---|
+| log1p target | made the skewed target learnable; keeps the stars as real players |
+| 12-month match features | CV R² 0.628 (profile only) → 0.724 (+ match counts) → 0.726 (all 26) for HistGB |
+| Boosting instead of Ridge or RF | +0.04 R², about 5× the fold noise |
+| Tuning | only +0.002 → the inputs, not the settings, were the limit |
+
+### Upgrade (iterations 2–3): the real jump came from new **inputs**
+Found by 5-fold CV on the training data (`docs/UPGRADE_PLAN.md`):
+
+| Change | CV R² | Median error |
+|---|---|---|
+| Iteration-1 model | 0.726 | 47.8% |
+| **+ last year's value and trend** (dated ≥ 1 year before the reference date) | **0.876** | **27.2%** |
+| + club strength (alone) | 0.769 | 41.8% |
+| + 2-year form (alone) | 0.747 | 45.5% |
+| All new inputs together | 0.887 | 25.9% |
+| Iteration 2, best: blend of LightGBM + HistGB + CatBoost | 0.890 | 24.0% *(information only)* |
+
+- **The leak trap:** a value dated *on* the reference date gives R² 0.999, because it *is* the answer. That is why value history must stop **365 days before** the reference date, and a test enforces it.
+- **Fair ranges:** one global 80% range fit only 11 of 33 leagues. A range per league × player type fits **33 of 33**, and is narrower *(information only)*.
+- **No help:** target encoding, a separate model for players without match data, stacking. Other libraries (LightGBM, XGBoost, CatBoost) are within 0.5 points of HistGB.
+- **New baseline to beat:** "just copy last year's value" gives about 30–35% error. A good model must clearly beat that.
+
+---
+
+## 8. Status board (keep this current)
+
+| Item | Status |
+|---|---|
+| **Official graded model** | Iteration 1, tuned HistGB, **test R² 0.733**, median error 46.4%. Live in the app. |
+| Report `report/REPORT.md` | Written. Missing: team names, course/instructor, contributions table, 2 app screenshots. |
+| Iteration 2 (upgrade on 2026 data) | Done, but **information only** (CV included the old test players). |
+| **Iteration 3 (honest temporal test)** | Gates A and B approved 2026-12-06. Yearly snapshots 2022–2025 for development (96,932 rows, 41 features); **2026 snapshot (19,364 players) locked, tested once at the end**. Training done (validation only, 2026 not scored): best **LightGBM, 26.1% error (2024) / 25.2% (2025), R² 0.863 / 0.870**, against 33.3% for copying last year's value. Open issue: its 80% range fits only 18 of 33 leagues a year later; deciding whether to fix it before the test. |
+| Iteration 3 success goals (on the 2026 test) | median error ≤ 30%, R² ≥ 0.85, clearly better than copy-last-year, 80% range 75–85% in every league with ≥ 200 players |
+| Iteration-3 code and results | **Not committed yet** (`src/features_v2.py`, `src/features_v3.py`, `ml_pipeline/iteration2/`, `ml_pipeline/iteration3/`, `models/it2_*`, `models/it3_*`) |
+| Live app | Unchanged (iteration 1). It switches only if iteration 3 passes its test and the team agrees. |
+
+---
+
+## 9. Decision log (add a row for every new step or decision – never delete rows)
+
+| Date | Decision | Why | Who |
+|---|---|---|---|
+| 2026-12-02 | Start from the Anubhav1989 repo, keep the original as `upstream` | Good base, MIT licence, credit preserved | team |
+| 2026-12-02 | Do not load the downloaded pickle; retrain everything | Pickles from the internet can run code; we must prove our own results | team |
+| 2026-12-04 | Target = `log1p(value)`, keep all stars | Skew 8.1 → 0.41; outliers are real players | Gate A |
+| 2026-12-04 | Drop `highest_market_value_in_eur` | Leaks the target | Gate A |
+| 2026-12-04 | Random 80/20 split + 5-fold CV, test locked | One row per player, one date | Gate B |
+| 2026-12-04 | HistGB as final model | Best CV R² 0.726; lead ≈ 5× fold noise; RF overfits | Gate C |
+| 2026-12-04 | Conformal 80% range (÷/× 2.76) | Only method that kept ~80% coverage for expensive players too | Task 4 |
+| 2026-12-04 | Deploy on Streamlit Community Cloud | Free, auto-redeploys on push | team |
+| 2026-12-05 | Start an upgrade round (iteration 2) | 40% error goal missed; value history was unused | user |
+| 2026-12-05 | Test strategy: future snapshot → **dropped**, no newer data exists | Source paused updates | user |
+| 2026-12-05 | Test strategy: **temporal holdout** | Only way to get a real test number for the upgrade | user |
+| 2026-12-06 | Iteration 2 numbers = information only; iteration 3 rebuilt as yearly snapshots, 2026 tested once | Iteration 2 CV used the old test players | user (Gate A/B it3) |
+| 2026-12-06 | Drop caps and contract end in iteration 3 | Stored only as of 2026 → would leak the future into past years | Gate A it3 |
+| 2026-12-06 | Reworded the approval line after the test-lock incident (E11) | Keep the iteration-1 lock closed | user |
+| | _next decision here_ | | |
+
+---
+
+## 10. The most important viva questions (with short answers)
+
+**About the problem**
+1. *What do you predict and why is it regression?* A player's market value in euros: a continuous number.
+2. *Why log of the value?* Values run from €10k to €200M (skew 8.1). The log makes errors relative (20% off counts the same for cheap and expensive players) and the target almost symmetric (skew 0.41).
+3. *Why R² on the log scale and median % error?* R² shows how much of the variation we explain. Median % error is what a scout understands ("usually off by 46%"). The median is not dragged by a few huge misses.
+4. *What is the reference date and why does it matter?* 2026-06-12. Inputs may only use information known then; anything later would be cheating (leakage).
+
+**About data and leakage**
+
+5. *What is data leakage? Give one you found.* Using information the model would not have in real life. Example: `highest_market_value_in_eur` (career peak = often today's value). And: a valuation dated on the reference date gives R² 0.999, because it is the answer.
+6. *Why split before preprocessing?* So medians, scalers and encoders learn only from train. Otherwise test information leaks into training.
+7. *Why random split in iteration 1 but time-based in iteration 3?* Iteration 1 has one row per player on one date, so there is no time order. Iteration 3 has the same player in several years, so we must train on the past and test on the future, never shuffle.
+8. *How do you prove the test set was used once?* The guard library freezes a fingerprint of the test set and counts every use in `.guard_state.json`. Be honest about incident E11: two automatic re-scores, same model, same R², no decision taken from them.
+9. *How did you handle missing values?* Never deleted rows. Median impute inside the pipeline plus a flag column (e.g. `caps_missing`, `has_prev_value`) so the model knows the value was missing.
+
+**About models**
+
+10. *Why these three models?* Three different families, as the course asks: linear (Ridge), bagging (Random Forest), boosting (HistGB).
+11. *Bagging vs boosting?* Bagging trains many deep trees independently on bootstrap samples and averages them (lowers variance). Boosting trains small trees one after another, each fixing the previous errors (lowers bias).
+12. *Why did HistGB win?* Best CV R² (0.726) with a lead about 5× the fold noise. RF overfit (train 0.956 vs CV 0.683). Ridge cannot bend the age curve or mix league × minutes.
+13. *Why cross-validation instead of one validation set?* 5 scores instead of 1, so we see the noise (± 0.005) and do not get lucky on one split.
+14. *Grid vs random search?* Grid tries every combination (fine for 1–2 settings). Random samples combinations (better for many settings at the same budget).
+15. *Tuning only gained +0.002. Why?* The model was already good at using the inputs; the limit was missing information (no value history, missing match data).
+16. *What is early stopping? (E6)* Boosting stops adding trees when an inner validation score stops improving. Our model was allowed 800 trees but stopped at 157.
+
+**About results**
+
+17. *Test R² 0.733 vs CV 0.726: is that suspicious?* No. They are within noise, which shows no overfitting and no leakage.
+18. *You missed the 40% error goal. Why, and what fixes it?* We lacked the strongest signal, last year's value. Adding it (dated ≥ 1 year earlier) drops the error to about 27% in CV. That is the upgrade.
+19. *Where does the model fail?* Players without match data (whole leagues missing in the source), young prospects (potential is not in the data), famous veterans, Argentina.
+20. *Is the model biased?* We checked the median signed error per league and per nationality (≥ 100 players). None is beyond ±20%.
+
+**About trust and explanation**
+
+21. *What is the 80% range and how did you build it?* Split-conformal: take the out-of-fold errors, find the size q that covers 80% of them, then show prediction ÷/× e^q (= 2.76). It covered 80.0%.
+22. *Why conformal and not quantile regression?* Quantile models covered only 73.8%. Conformal and CQR both hit 80%, but only conformal stayed near 80% for expensive players.
+23. *What is SHAP?* It splits one prediction into the push from each feature, fairly (Shapley values from game theory). Ours: league, age, minutes, contract months left, games.
+24. *Do the explanations make football sense?* Yes: a top league raises value, value peaks at age 26–29, regular starters are worth more, an expiring contract lowers value.
+
+**About the upgrade**
+
+25. *What is the copy-last-year baseline and why does it matter?* Predict "same as a year ago": about 30–35% error. Any model using value history must clearly beat it, or it adds nothing.
+26. *Why are iteration-2 numbers "information only"?* Its CV included the 3,681 old test players, so they are not a clean test.
+27. *Why drop caps and contract in iteration 3?* The data stores them only as of 2026. Using them for 2022–2025 would leak the future.
+28. *What does the iteration-3 test prove?* Train on 2022–2025, predict 2026 once, a year the model never saw. That is the real use.
+
+**About engineering**
+
+29. *How can someone re-run everything?* `scripts/run_all.py` rebuilds from the raw CSVs, checks the split is the frozen one, and reproduces CV R² 0.726. CI runs the tests on every push.
+30. *What did YOU change vs the original?* See section 5 and `WHAT_WE_CHANGED.md` (one row per change).
+
+More (94 questions plus comparison tables): open `docs/CODE_EXPLAINED.html` → **Viva prep**.
+
+---
+
+## 11. Mini glossary
+- **R²:** share of the variation explained (1 = perfect, 0 = no better than the average).
+- **MAE:** average absolute error.
+- **Median APE:** the typical % error.
+- **CV (cross-validation):** split train into 5 parts, train on 4 and score on 1, five times.
+- **OOF (out-of-fold):** each player's prediction from the fold that did not train on them.
+- **Leakage:** the model sees information it would not have in real use.
+- **Pipeline:** preprocessing and model stuck together, so train and app do the exact same steps.
+- **Conformal range:** an error band sized from real past errors to hit a promised coverage.
+- **SHAP:** a fair split of one prediction into each feature's push.
+- **Gate:** a stop where the team approves the step before moving on.
+- **Temporal holdout:** train on earlier dates, test on a later date.
