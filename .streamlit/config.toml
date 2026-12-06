@@ -1,0 +1,43 @@
+# Theme for the Streamlit app (local runs and Streamlit Cloud both read this file from the repo root).
+# Barlow (body) + Barlow Condensed (headings): a sports-scoreboard voice that stays readable at small sizes.
+# Pitch green is the interface accent only; data colors carry their own meaning on each page.
+# Chart palettes are the dataviz skill's validated categorical order (light and dark steps).
+
+[theme]
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
+headingFont = "'Barlow Condensed':https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
+baseFontSize = 15
+headingFontSizes = ["40px", "26px", "20px", "17px", "15px", "13px"]
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+baseRadius = "0.6rem"
+linkUnderline = false
+paddingTop = "1.5rem"
+paddingBottom = "3rem"
+
+[theme.light]
+primaryColor = "#0b6e4f"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f5f4"
+textColor = "#191919"
+linkColor = "#0b6e4f"
+borderColor = "#e3e6e4"
+blueColor = "#1b64be"
+redColor = "#c93233"
+grayColor = "#666666"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+dataframeHeaderBackgroundColor = "#f7f8f7"
+
+[theme.dark]
+primaryColor = "#14855f"
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#232524"
+textColor = "#efefef"
+linkColor = "#4cc79a"
+borderColor = "#353836"
+blueColor = "#519ced"
+redColor = "#eb6263"
+grayColor = "#9c9c9c"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+dataframeHeaderBackgroundColor = "#202221"

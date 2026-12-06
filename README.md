@@ -73,7 +73,8 @@ football-player-value-ml/
 ├── report/REPORT.md        # final course report
 ├── notebooks/              # task1–task4 course notebooks (our work)
 ├── src/                    # config, data, features, train, evaluate (the notebooks as modules)
-├── app/                    # Streamlit app: streamlit_app.py (UI) + predictor.py (tested logic)
+├── app/                    # Streamlit app: streamlit_app.py (navigation), app_pages/ (Estimate a value, Fair value check),
+│                           #   predictor.py, fair_value.py, fv_charts.py (tested logic)
 ├── models/                 # trained pipeline, model card, interval card, SHAP/bias tables, app schema
 ├── ml_pipeline/            # PIPELINE.md (gates, figures, final test log), guard.py, figures/
 ├── data/                   # players.csv + processed/ (Task 1–2 outputs) · large tables are git-ignored
