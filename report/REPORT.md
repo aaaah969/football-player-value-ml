@@ -243,11 +243,11 @@ Re-running the notebook or `src/evaluate.py` prints this frozen result; it never
 | Median absolute % error | 47.8% | **46.4%** |
 
 - **The CV estimate was honest.** The test R² is inside the expected range and every error metric is slightly better on test, so there is no sign that we tuned to our own folds.
-- **Plots** (`ml_pipeline/figures/12_best_model_oof.png`; Task 3 §07 for the test version):
+- **Plots** (`ml_pipeline/figures/12_best_model_oof.png`; Task 3 §10 for the test version):
   - Points follow the diagonal and residuals are centred on 0.
   - Predictions are **pulled towards the middle**: very cheap players are over-valued and stars under-valued.
   - The spread is widest for cheap players.
-- **Error by value band** (OOF, tuned HistGB; Task 3 §05):
+- **Error by value band** (OOF, tuned HistGB; Task 3 §07.2):
 
   | Band | < €0.5M | €0.5–2M | €2–10M | €10–50M | > €50M |
   |---|---|---|---|---|---|

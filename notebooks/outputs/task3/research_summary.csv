@@ -1,0 +1,4 @@
+Model,Family,Reason,Strengths,Limitations,Key hyperparameters,Reference
+Ridge,linear (L2-regularised),"simple, explainable reference","fast, stable, readable weights",straight-line effects only (we added age_sq for the age curve),alpha,scikit-learn User Guide 1.1.2 (Ridge)
+RandomForest,tree ensemble (bagging),robust non-linear model with few settings,"interactions, little tuning, no scaling needed","large in memory, slower, cannot extrapolate","n_estimators, max_depth, min_samples_leaf, max_features",Breiman (2001); scikit-learn User Guide 1.11.2
+HistGB,tree ensemble (boosting),strongest family on tabular data,"accurate, fast, regularised, early stopping","more settings, can overfit if tuned badly","learning_rate, max_iter, max_leaf_nodes, min_samples_leaf, l2_regularization",Ke et al. (2017) LightGBM; scikit-learn User Guide 1.11.1

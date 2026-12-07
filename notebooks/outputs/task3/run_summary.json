@@ -1,0 +1,62 @@
+{
+  "winner": "HistGB",
+  "tuned_settings": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.0688,
+    "max_iter": 800,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 40
+  },
+  "features": [
+    "age",
+    "age_sq",
+    "height_in_cm",
+    "international_caps",
+    "international_goals",
+    "intl_goals_per_cap",
+    "contract_months_left",
+    "games",
+    "minutes",
+    "goals",
+    "assists",
+    "yellow",
+    "red",
+    "goals_per90",
+    "assists_per90",
+    "minutes_share",
+    "caps_missing",
+    "no_league",
+    "has_contract_info",
+    "contract_expiring_12m",
+    "has_recent_games",
+    "position",
+    "sub_position",
+    "foot",
+    "league_id",
+    "country_of_citizenship"
+  ],
+  "cv_5fold_on_train": {
+    "R2 (log)": 0.7256074635235893,
+    "MAE (log)": 0.6406184979589258,
+    "RMSE (log)": 0.8332890244016132,
+    "MAE (\u20ac)": 1409891.6498489531,
+    "median APE (%)": 47.83703600526676,
+    "R2 std": 0.004602353799026204
+  },
+  "test_once_from_frozen_predictions": {
+    "R2 (log)": 0.7334786993216509,
+    "MAE (log)": 0.6262884220480988,
+    "RMSE (log)": 0.8302632739225302,
+    "MAE (\u20ac)": 1366706.1755272478,
+    "median APE (%)": 46.37408652171674
+  },
+  "random_state": 42,
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  }
+}

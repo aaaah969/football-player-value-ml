@@ -317,6 +317,25 @@ CODE_GROUPS = [
     ("Environment and CI", ["requirements.txt", ".github/workflows/*.yml"]),
     ("Documentation builders", ["docs/code_explainer/build.py", "docs/team_handbook/build_handbook.py"]),
 ]
+TASK3_OUT = ROOT / "notebooks/outputs/task3"
+TASK3_FIGURES = [   # notes match the notebook's interpretation cells
+    ("05_default_train_vs_val.png", "Default settings: train R² (grey) vs validation R² (model colour, ± fold std) and R² per fold. "
+     "Ridge is too simple (0.692 vs 0.686), Random Forest over-fits (0.956 vs 0.683), HistGB is a good fit (0.783 vs 0.723)."),
+    ("06_default_vs_tuned.png", "Validation R² before and after tuning: Ridge +0.000, Random Forest +0.004, HistGB +0.002. "
+     "The features limit the result more than the settings."),
+    ("06_tuned_train_vs_val.png", "After tuning the diagnosis is unchanged: HistGB best and most stable (0.726 ± 0.005), "
+     "Random Forest still over-fits (gap 0.23)."),
+    ("07_error_by_value_band.png", "Median absolute % error per value band (out-of-fold): HistGB is best in every band, "
+     "about 42% above €10M against 49–58% for the others; all models are worst below €0.5M."),
+    ("07_oof_actual_vs_predicted.png", "Actual vs predicted and residuals (out-of-fold) per tuned model: predictions are pulled "
+     "towards the middle; residuals are centred on 0; HistGB has the tightest cloud."),
+    ("09_error_by_league.png", "HistGB error by league (out-of-fold): from 36% (Australia) and 39% (Premier League) to 64.5% "
+     "(Argentina); 49.8% for players without recent match data vs 45.6% with."),
+    ("10_test_actual_vs_predicted.png", "The single test run (frozen predictions): R² 0.733 vs CV 0.726, median error 46.4%. "
+     "It looks like the out-of-fold plots, so the CV estimate was honest."),
+    ("11_permutation_importance.png", "Permutation importance on a held-out training fold: league (−0.18 R²) and age (−0.16) "
+     "matter most, then contract, games, nationality and minutes."),
+]
 NOTEBOOKS = ["notebooks/task1_data_cleaning_eda.ipynb", "notebooks/task2_features_preprocessing.ipynb",
              "notebooks/task3_model_comparison.ipynb", "notebooks/task4_reliability_explainability.ipynb"]
 
@@ -410,7 +429,15 @@ def build_html() -> str:
         ch.append((title, f'<p class="note">{len(items)} figures from <code>{folder.relative_to(ROOT).as_posix()}/</code>; '
                           f"each note is copied from the iteration's PIPELINE.md. The number before the name is the pipeline step "
                           f"(01–02 data and EDA, 04 split, 12 evaluation, 13 error analysis, 14 final test).</p>" + "".join(items)))
-    parts.append(("Figures", "Every figure the three pipeline iterations produced, each with the one-line explanation recorded at the time.", ch))
+    items = []
+    for name, note in TASK3_FIGURES:
+        items.append(f'<figure><img src="{img(TASK3_OUT / name)}"><figcaption><b>{html.escape(name)}</b> – {html.escape(note)}</figcaption></figure>')
+    ch.append(("Task 3 notebook – model comparison (13 sections)",
+               f'<p class="note">{len(items)} figures written by <code>notebooks/task3_model_comparison.ipynb</code> to '
+               f"<code>{TASK3_OUT.relative_to(ROOT).as_posix()}/</code>. The number before the name is the notebook section. "
+               "Same models and numbers as iteration 1; the test figure is drawn from the frozen test predictions.</p>" + "".join(items)))
+    parts.append(("Figures", "Every figure the three pipeline iterations produced, each with the one-line explanation recorded at the time, "
+                  "plus the figures of the restructured Task 3 notebook.", ch))
 
     # ---- Part 4: app
     shots = [("app_1_market_board.png", "Fair value check – market board (opening page)",
@@ -471,6 +498,10 @@ def build_html() -> str:
 
     today = date.today().isoformat()
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":!docs/TEAM_HANDBOOK.pdf"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if dirty:   # built before the commit that will contain it
+        commit += "</code> plus the changes committed together with this PDF<code>"
     cover = f"""
 <section class="cover">
  <div>

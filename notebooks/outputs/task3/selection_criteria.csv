@@ -1,0 +1,7 @@
+criterion,Ridge,RandomForest,HistGB
+validation R² (mean),0.686,0.686,0.726 ✅
+stability: R² std over folds,0.009,0.007,0.005 ✅
+over-fitting gap,0.006 ✅,0.234,0.061
+median abs % error,51.447,51.569,47.837 ✅
+MAE (€),"1,757,667.318","1,572,397.205","1,409,891.650 ✅"
+fit time per fold (s),0.112 ✅,11.418,1.464

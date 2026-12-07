@@ -107,7 +107,7 @@ On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
 
 Rebuild everything, run the tests, start the app:
 ```powershell
-.\.venv\Scripts\python.exe scriptsun_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
+.\.venv\Scripts\python.exe scripts\run_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
 .\.venv\Scripts\python.exe -m pytest tests -q         # 48 tests
 .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
 ```
@@ -119,7 +119,7 @@ Rebuild everything, run the tests, start the app:
 | Clean + EDA | `notebooks/task1_data_cleaning_eda.ipynb` | `src/data.py` |
 | Features + split + preprocessing | `notebooks/task2_features_preprocessing.ipynb` | `src/features.py`, `src/data.py::split` |
 | Model comparison + tuning | `notebooks/task3_model_comparison.ipynb` | `src/train.py` |
-| Final test (once) | `notebooks/task3_model_comparison.ipynb` §07 | `src/evaluate.py` |
+| Final test (once) | `notebooks/task3_model_comparison.ipynb` §10 | `src/evaluate.py` |
 | Intervals + SHAP + bias | `notebooks/task4_reliability_explainability.ipynb` | `app/predictor.py` (used by the app) |
 If pip fails with `CERTIFICATE_VERIFY_FAILED`, add `--use-feature=truststore`.
 

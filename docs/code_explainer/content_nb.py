@@ -126,56 +126,42 @@ NB["task2_features_preprocessing"] = [
 ]
 
 NB["task3_model_comparison"] = [
-    (1, "import warnings", """
-**Setup.**
-- Imports: the 4 models, metrics, `KFold`, `GridSearchCV`, `RandomizedSearchCV`, `loguniform`, `clone`, `guard`.
-- Loads the feature list from `task2_feature_info.json` and **only the training split** (`task2_train.csv`).
-- Loads the Task 2 preprocessor and `clone`s it: same settings but **unfitted**, so every CV fold re-learns it.
-- Result: training set 14,723 × 26."""),
-    (4, "def make_pipe(estimator):", """
-**2.1 One pipeline for every model**: `[preprocessor → model]`.
-- `DEFAULT_MODELS`: median dummy (the floor), Ridge, Random Forest and HistGB with default settings (only the seed set; `n_jobs=-1` changes speed, not results).
-- The last line displays the pipeline diagram."""),
-    (6, "CV = KFold(n_splits=5", """
-**2.2 Validation tools.**
-- `CV`: the same 5 shuffled folds (seed 42) for every model.
-- `cv_evaluate()`: for each fold, a fresh copy is fitted on 4/5 and predicts the last 1/5. It records train R², validation R², MAE, RMSE and fit time, and keeps the **out-of-fold (OOF) predictions**: every training player gets one honest prediction from a model that never saw him.
-- `euro_view()`: back to euros: MAE in € and the median absolute % error.
-- `summarize()`: one result row: mean and std of CV R², train R², the **gap** (train − validation = overfitting), MAE, RMSE, euro errors, fit time."""),
-    (8, "results, oof_preds, fold_tables = [], {}, {}", """
-**2.3 Defaults.** Runs CV for the 4 default models, stores folds and OOF predictions, and shows the default settings and the results table.
-- Result: dummy −0.012, Ridge 0.686, Random Forest 0.683, HistGB 0.723."""),
-    (10, "per_fold = pd.concat(", "**3.1 R² per fold** for each model, plus a mean ± std row. The folds agree closely (std ≤ 0.009), so the ranking is stable."),
-    (12, "gen = baseline[", "**3.2 Train vs validation R²** as bars. Random Forest: 0.956 on train vs 0.683 on validation = clear overfitting; Ridge has almost no gap; HistGB a moderate gap."),
-    (15, "SEARCHES = {", """
-**4. Hyperparameter tuning** on the training set, same folds, scored by R².
-- Ridge: `GridSearchCV` over 13 `alpha` values. Random Forest: 10 random combinations. HistGB: 20 random combinations (learning rate log-uniform 0.02–0.3, trees, leaves, min leaf size, L2).
-- `return_train_score=True` keeps train scores; `refit=True` refits the best setting on the whole training set; random searches get a seed.
-- Result: Ridge 0.686 (alpha 1), Random Forest 0.686, HistGB 0.726 (lr 0.069, 800 trees, 31 leaves, min leaf 40, L2 1.0)."""),
-    (16, "top = []", "The 3 best settings of each search with their mean and std CV score and train score."),
-    (18, "tuned_pipes = {", "**4.1 Default vs tuned.** Re-runs the tuned pipelines through the **same** manual CV so the numbers are directly comparable, and shows the R² gain from tuning: Ridge +0.000, RF +0.004, HistGB +0.002. The features limit performance more than the settings."),
-    (21, "fig, axes = plt.subplots(2, 3, figsize=(17, 9))", "**5. Diagnostics.** For each tuned model: actual vs predicted (OOF) with the red perfect-prediction line, and residuals (actual − predicted) vs predicted. Predictions are pulled towards the middle; residuals are centred on 0."),
-    (22, "band = pd.cut(np.expm1(y_train)", "Median absolute % error by value band for each tuned model. HistGB is best or equal in every band, and much better for players above €10M (~42% vs 49–58%)."),
-    (25, "settings = {", "**6.1 Comparison table**: every model and stage with its settings and all metrics, sorted by CV R², saved as `models/task3_cv_comparison.csv`."),
-    (27, "tuned = table.xs(", """
-**6.2 Choose the winner.** The highest mean CV R² among tuned models, but only if its lead is larger than the fold noise (std); otherwise the faster runner-up wins.
-- Result: HistGB, lead 0.039 vs noise 0.007 (about 5×). `best_pipe` is already refitted on all training rows by the search.
-- Plots its OOF predictions and residuals and saves them with `guard.fig` as `12_best_model_oof.png`. `%matplotlib inline` turns notebook plotting back on after guard."""),
-    (30, "ea = train[[", "**7.1 Error analysis (OOF, before the test).** A table with actual and predicted euros and the error per player; the 10 largest log errors: minimum-value players in Argentina/Brazil predicted at €0.4–1M, and expensive players predicted cheaply (Kurt Zouma, Santiago Beltrán)."),
-    (31, "ea[\"ape\"] = ea[\"error_%\"].abs()", "Median % error by league (AUS1 36% … ARG1 65%) and by whether the player has match data (50% without vs 46% with), as bar charts, saved as `13_error_by_league.png`."),
-    (34, "state_path = Path(STATE)", """
-**7.2 The final test, once.**
-- If `test_touches == 0`: load the test split; `predict_once` keeps the predictions; `guard.final_test` checks the fingerprint, scores R², sets `test_touches = 1` and logs the line in `PIPELINE.md`. The predictions are saved immediately to `task3_test_predictions.csv`.
-- Otherwise (any re-run): print the logged line; **no new scoring**.
-- Then all test metrics are computed from the saved predictions and shown next to the CV metrics.
-- Result: test R² 0.733 vs CV 0.726; MAE €1.37M; median error 46.4%."""),
-    (35, "fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))", "Test actual vs predicted and test residuals (from the frozen predictions). They look like the OOF plots, so the CV estimate was honest."),
-    (38, "artifact = MODELS / \"task3_best_pipeline.joblib\"", """
-**7.3 Save.** `joblib.dump` saves the whole fitted pipeline (preprocessing + model) as one file, so training and prediction can never use different steps.
-- The model card (`task3_model_card.json`): model name, settings, features, number of model columns (133), target, reference date, row counts, CV and test metrics, success criteria (R² ≥ 0.70 true, error ≤ 40% false), library versions, date.
-- `as_plain` converts numpy numbers to plain floats so JSON can store them."""),
-    (40, "loaded = joblib.load(artifact)", """
-**7.4 Reload check.** The reloaded file gives identical predictions. A hand-made new player (24-year-old Premier League striker, 12 goals in 2,800 minutes) gets about €34M. Five training players are shown with actual vs predicted (Ronaldo €10M vs €2.3M: fame is not a feature)."""),
+    (3, "import json", "**1.1 Imports.** Only what the notebook uses: pandas/NumPy, matplotlib (`Patch` for legends), the 4 models, `KFold`, `GridSearchCV`, `RandomizedSearchCV`, `loguniform`, `clone`, `permutation_importance`, the metrics, and joblib."),
+    (5, "RANDOM_STATE = 42", "**1.2 Configuration.** One seed (`RANDOM_STATE = 42`) for folds, forests, searches and permutation importance; 5 folds; input paths; `OUTPUT_DIR = notebooks/outputs/task3` for this notebook's figures and tables. Prints the library versions."),
+    (7, "MODEL_COLORS = {", "**1.3 Plot style.** `MODEL_COLORS`: one fixed colour per model in every chart (dummy grey, Ridge blue, Random Forest orange, HistGB green); `DEFAULT_GREY` for training scores and default settings. Chart settings (no top/right frame, light grid). `stage_legend()` draws the grey-vs-coloured legend; `save_fig()` writes a PNG to the output folder."),
+    (9, "feature_info = json.loads(", "**2.1 Load.** Reads the 26 feature names from `task2_feature_info.json` and **only the training split** `task2_train.csv`. Result: 14,723 players × 26 features."),
+    (11, "missing = X_train.isna().sum()", "**2.2 Quality checks.** Duplicate players and rows, features with gaps, missing or impossible target, infinite numbers; then missing values per feature and the target in log and euros.\n- Result: all checks 0 except 2 planned gaps: `contract_months_left` 18.5%, `height_in_cm` 3.9% (median-filled inside the pipeline)."),
+    (14, "base_preprocessor = joblib.load(", "**2.3 Feature groups.** Loads the Task 2 preprocessor and lists its 4 groups (16 numeric, 5 flags, 3 categorical, 2 high-cardinality categorical) with their treatment. The `assert` checks that the groups cover all 26 features."),
+    (19, "research_summary = pd.DataFrame([", "**3.3 Research summary.** The three families as a table (family, reason, strengths, limitations, key settings, reference), saved as `research_summary.csv`."),
+    (21, "def make_pipe(estimator):", "**4.1 One pipeline for every model**: `[unfitted copy of the Task 2 preprocessor → model]`, so preprocessing is re-learned on the training part of every fold. `DEFAULT_MODELS`: median dummy, Ridge, Random Forest, HistGB with defaults (only the seed set)."),
+    (23, "CV = KFold(", "**4.2 CV strategy.** `KFold(5, shuffle, seed 42)`, used for every model and stage. The table shows each fold's size (≈11,778 train / 2,945 validation) and median value (€600k in every fold)."),
+    (25, "GAP_OVERFIT = 0.10", """
+**4.3 Helpers, written once.**
+- Thresholds: gap > 0.10 = over-fitting; CV R² < 0.70 = too simple; fold std > 0.02 = unstable.
+- `euro_view()`: MAE in € and median absolute % error. `cv_evaluate()`: manual fold loop with a fresh `clone` per fold; returns per-fold train/validation scores, fit time and **out-of-fold (OOF) predictions**.
+- `summarize()`: one result row (mean ± std, train R², gap, errors, time). `diagnose()` / `generalization_table()`: a plain-word label per model. `plot_train_vs_val()`: train vs validation bars plus R² per fold."""),
+    (27, "results, oof_preds, fold_tables = [], {}, {}", "**5.1 Defaults.** CV for the 4 default models; stores folds and OOF predictions; shows the results table.\n- Result: dummy −0.012, Ridge 0.686, Random Forest 0.683, HistGB 0.723."),
+    (29, "def per_fold_table(stage):", "**5.2 R² per fold** for every model with a mean ± std row (std ≤ 0.009: the ranking is stable)."),
+    (31, "fig = plot_train_vs_val(table, fold_tables, \"default\"", "**5.3 Generalization.** Chart and diagnosis table. Result: Ridge too simple (0.692 vs 0.686), Random Forest over-fitting (0.956 vs 0.683), HistGB good fit (gap 0.06)."),
+    (34, "SEARCHES = {", "**6.1 Search spaces.** Ridge: 13 `alpha` values (grid). Random Forest: 10 random draws over trees, depth, leaf size, features. HistGB: 20 draws over learning rate (log-uniform 0.02–0.3), trees, leaves, leaf size, L2."),
+    (36, "searches = {}", "**6.2 Run the searches** on the same folds, scored by R², seeded, `refit=True` (the best setting is refitted on all training rows).\n- Result: Ridge 0.686 (alpha 1), Random Forest 0.686, HistGB 0.726 (lr 0.069, 800 trees, 31 leaves, min leaf 40, L2 1.0)."),
+    (38, "top3 = []", "**6.3** The 3 best settings of each search: within 0.001–0.004 of each other (a flat optimum)."),
+    (40, "tuned_pipes = {", "**6.4 Default vs tuned.** Re-runs the tuned pipelines through the same manual CV, then a table and a chart of the gain: Ridge +0.000, Random Forest +0.004, HistGB +0.002."),
+    (43, "fig = plot_train_vs_val(table, fold_tables, \"tuned\"", "**6.5 Generalization after tuning.** Same diagnosis: HistGB a good fit (0.726, std 0.005), Random Forest still over-fitting (gap 0.23)."),
+    (46, "fig, axes = plt.subplots(2, 3", "**7.1 Diagnostics (OOF).** Actual vs predicted and residuals for each tuned model, in its colour, with the perfect-prediction line. Predictions are pulled towards the middle; residuals are centred on 0."),
+    (49, "VALUE_BANDS = [", "**7.2 Error by value band.** `abs_pct_error()` per player; median per band and model, as a grouped bar chart. HistGB is best in every band (about 42% above €10M vs 49–58%)."),
+    (52, "comparison = table.reset_index()", "**8.1 Comparison table**: every model and stage with settings and all metrics, sorted by CV R², saved as `outputs/task3/cv_comparison.csv`."),
+    (54, "tuned_table = table.xs(", "**8.2 Selection rule**: highest tuned CV R², unless the lead is within the fold noise (then the faster model). Result: HistGB, lead 0.039 = 5.4× the noise. `best_pipe` is the search's refitted pipeline."),
+    (56, "CRITERIA = {", "**8.3 Why this model.** Six criteria for each tuned model with ✅ on the best value: HistGB wins R², stability, median error and € error; Ridge only the gap and speed."),
+    (59, "oof_best = oof_preds[", "**9.1 Worst predictions (OOF).** Minimum-value players in Argentina/Brazil predicted at €0.35–1.1M, and expensive players predicted cheaply (Kurt Zouma, Santiago Beltrán)."),
+    (61, "by_league = (errors.groupby(", "**9.2 By league and match data.** Bar chart with the overall median as a dashed line: from 36% (Australia) to 64.5% (Argentina); 49.8% without match data vs 45.6% with."),
+    (64, "guard_state = json.loads(", "**10.1 The single test run, read only.** Prints the guard's locked test size and logged score lines, and loads the frozen predictions `task3_test_predictions.csv` (asserting they cover all 3,681 test players). **No test features are loaded and nothing is predicted.**"),
+    (66, "def regression_metrics(", "**10.2 Test vs CV.** All metrics from the frozen predictions next to the CV metrics, with the difference and the contract line. Result: test R² 0.733 vs CV 0.726; median error 46.4% (goal ≤ 40% not met)."),
+    (68, "fig, (ax_a, ax_r) = plt.subplots(1, 2", "**10.3 Test plots** from the frozen predictions: they look like the OOF plots, so CV was honest."),
+    (71, "train_idx, val_idx = list(CV.split", "**11. Permutation importance.** A copy of the winner is fitted on folds 1–4; on fold 5 each raw input is shuffled 5 times and the R² drop is measured. Result: league −0.18, age −0.16, then contract, games, nationality, minutes. Saved as `permutation_importance.csv`."),
+    (74, "artifact = MODELS_DIR / \"task3_best_pipeline.joblib\"", "**12.1 The saved pipeline is this model.** Reloads `task3_best_pipeline.joblib` (used by the app; not overwritten) and checks the same tuned settings and the same predictions on all 14,723 training players. Both `True`."),
+    (76, "card = json.loads(", "**12.2 Metadata.** Every CV and test number in `task3_model_card.json` matches this run (asserted). Writes `outputs/task3/run_summary.json` (winner, settings, scores, seed, versions)."),
+    (78, "def predict_value_eur(", "**12.3 Inference.** `predict_value_eur()` refuses a table with missing columns, predicts the log value and converts it with `expm1`. A new 24-year-old Premier League striker gets about €34.4M; five training players are shown with actual and predicted values."),
 ]
 
 NB["task4_reliability_explainability"] = [

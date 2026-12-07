@@ -33,7 +33,7 @@ All docs are listed in [`docs/README.md`](docs/README.md).
 |---|---|---|
 | [`notebooks/task1_data_cleaning_eda.ipynb`](notebooks/task1_data_cleaning_eda.ipynb) | Task 1 | load 50,149 players → keep 18,404 active players with a value → clean them (8 impossible heights, missing caps and league, leak column dropped) → treat outliers (log target) → EDA |
 | [`notebooks/task2_features_preprocessing.ipynb`](notebooks/task2_features_preprocessing.ipynb) | Task 2 | 26 features (age, contract, last-12-month form) → 80/20 split with the test set **locked** → preprocessing learned on train only (26 features → 133 columns) |
-| [`notebooks/task3_model_comparison.ipynb`](notebooks/task3_model_comparison.ipynb) | Task 3 | dummy, Ridge, Random Forest, HistGB: defaults → 5-fold CV → tuning → winner (HistGB) → **the single test run** (R² 0.733) → save and reload |
+| [`notebooks/task3_model_comparison.ipynb`](notebooks/task3_model_comparison.ipynb) | Task 3 | 13 sections: setup → data checks → research table → shared pipeline and 5-fold CV → defaults (dummy, Ridge, Random Forest, HistGB) → tuning → diagnostics → selection (HistGB, criteria table) → error analysis → **the single test run** (R² 0.733, read from the frozen predictions) → feature importance → saved pipeline verified, inference → checklist. Figures and tables in `notebooks/outputs/task3/` |
 | [`notebooks/task4_reliability_explainability.ipynb`](notebooks/task4_reliability_explainability.ipynb) | Task 4 | 80% ranges (3 methods; conformal chosen) → calibration → SHAP (global, dependence, waterfalls) → bias check by league and nationality |
 
 ## 3 · The product: the trained model and the app
@@ -96,6 +96,7 @@ All docs are listed in [`docs/README.md`](docs/README.md).
 |---|---|
 | `task2_preprocessor.joblib` · `task2_feature_info.json` | the fitted Task 2 preprocessor and the feature list by type |
 | `task3_cv_comparison.csv` | the model comparison table (CV R², gap, MAE, error %, time) |
+| `../notebooks/outputs/task3/` | written by the Task 3 notebook: its 8 figures, `cv_comparison.csv` (same numbers as above), `research_summary.csv`, `selection_criteria.csv`, `permutation_importance.csv`, `run_summary.json` |
 | `task3_test_predictions.csv` | predictions from the single test run (saved so it is never scored again) |
 | `task4_shap_global.csv` · `task4_bias_by_league.csv` · `task4_bias_by_country.csv` | SHAP importance and the bias tables |
 | `report_feature_ablation.csv` | report §5: profile only vs + match counts vs all 26 features (made by `scripts/feature_ablation.py`) |

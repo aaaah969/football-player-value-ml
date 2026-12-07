@@ -1,7 +1,7 @@
 # Team briefing – Project B: Football Player Market Value (ML)
 
 > **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
-> **Last updated:** 2026-12-06 · **Updated by:** _(name)_ · **Version:** 3 (iteration 3 live in the app as "Fair value check"; team handbook PDF)
+> **Last updated:** 2026-12-07 · **Updated by:** _(name)_ · **Version:** 3.1 (Task 3 notebook restructured into 13 sections; iteration 3 live in the app as "Fair value check"; team handbook PDF)
 >
 > **Prefer one file?** [`docs/TEAM_HANDBOOK.pdf`](TEAM_HANDBOOK.pdf) contains this briefing plus definitions, every figure, app screenshots and all the code.
 
@@ -143,6 +143,10 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 
 - Tuning: `GridSearchCV` / `RandomizedSearchCV` on the train folds. It gained only **+0.002 to +0.004**.
 - Lesson: **the data, not the settings, limits the model.**
+- **Diagnosis** (train vs validation R², fixed limits: gap > 0.10 = over-fitting, CV R² < 0.70 with a small gap = too simple): Ridge too simple (0.692 vs 0.686), Random Forest over-fitting (0.956 vs 0.683), HistGB a good fit (gap 0.06).
+- **Why HistGB:** best on 4 of 6 criteria (validation R², stability, median error, € error); lead 0.039 R² = **5.4× the fold noise**.
+- **Feature importance** (permutation, on a held-out training fold): league −0.18 R², age −0.16, then contract, games, nationality, minutes (the same top two as SHAP in Task 4).
+- **Notebook layout (since 2026-12-07):** `notebooks/task3_model_comparison.ipynb` has 13 numbered sections (01 setup … 10 final test … 13 conclusion and checklist), an *Interpretation* after every result and one colour per model. Section 10 only **reads** the frozen test predictions; section 12 proves the saved `task3_best_pipeline.joblib` gives the same predictions as a fresh run. Re-running it changes no model file and no test counter.
 
 ### Step 13–14: Error analysis + the single test
 - Weakest cases: cheap players in Argentina and Brazil, young prospects (potential is not in the data), famous veterans, and players without match data.
@@ -217,6 +221,7 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 | E19 | The live app was asleep after the push (Streamlit Cloud sleeps idle apps) | Woken from the page; first load takes about a minute |
 | E20 | Users saw **no difference** after going live: the app still opened on the old page, and the new page hid behind a small link (behind **»** on phones) | Made Fair value check the opening page; old `/fair-value` links still work |
 | E21 | Report screenshots | Taken from a local run through Chrome's DevTools protocol; saved in `report/screenshots/` and used in report §9 and the handbook |
+| E22 | `pytest` run from the repo root also collected `ml_pipeline/iteration3/it3_06_final_test.py` (2026-12-07) | Its own lock (`assert test_touches == 0`) stopped it on import, before any data was read; counters stayed 3 and 1. **Always run `pytest tests`** (as CI does) |
 
 ---
 
@@ -274,6 +279,7 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 | Iteration-3 code and results | **Merged into `main`** (2026-12-06, `665ba12`) with the user's OK; CI passed. Large tables `data/processed/it3_*.pkl` stay local (not in git) |
 | Live app | **Two pages.** Opens on **Fair value check** (iteration 3, saved 2026 predictions); **Estimate a value** (iteration 1) at `/estimate`. Typed-in / what-if estimates still use iteration 1: moving them to iteration 3 needs value and match history as inputs (optional next step). |
 | Team handbook | `docs/TEAM_HANDBOOK.pdf` – everything in one file; rebuild after doc changes |
+| Task 3 notebook | Restructured into 13 sections (2026-12-07); same models, settings and results, verified by a full re-run |
 
 ---
 
@@ -303,6 +309,7 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 | 2026-12-06 | Merge `iteration-3-temporal-test` into `main` and push (redeploys the app) | Iteration 3 passed its test; page checked locally and in a clean install | user |
 | 2026-12-06 | Make Fair value check the opening page | Users did not find the new page | user |
 | 2026-12-06 | Move planning docs to `docs/history/`, add `docs/README.md`, build `docs/TEAM_HANDBOOK.pdf` | One clear place for the team to read everything | user |
+| 2026-12-07 | Restructure the Task 3 notebook in the reference style (13 sections, interpretations, one colour per model, diagnosis, selection table, permutation importance); results unchanged, test read from frozen predictions, saved model not overwritten | Clearer for graders and the team; no new test scoring | user |
 | | _next decision here_ | | |
 
 ---

@@ -66,7 +66,7 @@ Streamlit app.
 
 1. **This chapter** and the **diagrams** give the whole picture in a few pages.
 2. **Team briefing:** the story, how each step was done, errors and fixes, the decision log and the viva questions.
-3. **Figures:** every figure of the three pipeline iterations, each with its one-line explanation.
+3. **Figures:** every figure of the three pipeline iterations and of the 13-section Task 3 notebook, each with its one-line explanation.
 4. **The app:** screenshots of both pages.
 5. **Documents:** the README, the file guide, the final report, the model card, the pipeline records, the change log and the upgrade plan, in full.
 6. **Code:** every Python file of the project and the code cells of the four course notebooks, with line numbers.
