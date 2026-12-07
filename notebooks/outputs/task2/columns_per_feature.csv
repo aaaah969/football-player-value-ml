@@ -1,0 +1,27 @@
+,model columns
+age,1
+age_sq,1
+height_in_cm,1
+international_caps,1
+international_goals,1
+intl_goals_per_cap,1
+contract_months_left,1
+games,1
+minutes,1
+goals,1
+assists,1
+yellow,1
+red,1
+goals_per90,1
+assists_per90,1
+minutes_share,1
+caps_missing,1
+no_league,1
+has_contract_info,1
+contract_expiring_12m,1
+has_recent_games,1
+position,5
+sub_position,14
+foot,4
+league_id,33
+country_of_citizenship,56

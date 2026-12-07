@@ -599,4 +599,4 @@ All figures are in `ml_pipeline/figures/`, each with a one-line explanation in `
 | `13_shap_global` | SHAP global importance |
 | `13_bias_league_nationality` | bias by league and nationality |
 
-More plots (beeswarm, dependence, waterfalls, EDA grids) are inline in the four notebooks.
+More plots (beeswarm, dependence, waterfalls, EDA grids) are inline in the four notebooks. Re-running the notebooks writes their figures and small result tables to `notebooks/outputs/task1/` … `task4/`; the files above remain the record of the original run.

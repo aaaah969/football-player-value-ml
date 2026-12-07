@@ -1,0 +1,51 @@
+{
+  "oof_r2": 0.7257,
+  "coverage_pct": {
+    "A: quantile models": 73.77,
+    "B: conformal ±q": 80.01,
+    "C: CQR (A + correction)": 80.02
+  },
+  "chosen_method": "B: conformal ±q",
+  "q_log": 1.0159,
+  "factor": 2.762,
+  "b_coverage_by_band_pct": {
+    "< €0.5M": 80.6,
+    "€0.5–2M": 84.4,
+    "€2–10M": 72.9,
+    "€10–50M": 79.5,
+    "> €50M": 83.7
+  },
+  "max_calibration_gap_log": 0.049,
+  "shap_sample": 3000,
+  "shap_additivity_max_gap": "1.94e-13",
+  "top5_shap_share_pct": {
+    "league_id": 14.14,
+    "age": 11.93,
+    "minutes": 11.51,
+    "contract_months_left": 10.83,
+    "games": 10.18
+  },
+  "flagged_leagues": 0,
+  "flagged_nationalities": 0,
+  "app_files_identical": true,
+  "figures": [
+    "1_3_interval_coverage.png",
+    "1_4_calibration.png",
+    "2_2_shap_beeswarm.png",
+    "2_2_shap_global.png",
+    "2_3_shap_dependence.png",
+    "2_5_waterfall_star.png",
+    "2_5_waterfall_typical.png",
+    "2_5_waterfall_worst_miss.png",
+    "2_7_bias_league_nationality.png"
+  ],
+  "random_state": 42,
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "shap": "0.51.0",
+    "matplotlib": "3.11.2"
+  }
+}

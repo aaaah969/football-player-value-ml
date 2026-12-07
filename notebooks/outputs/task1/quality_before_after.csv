@@ -1,0 +1,7 @@
+,"before (in scope, raw)",after cleaning
+rows,18404,18404
+columns,26,15
+missing cells,44966,4147
+heights < 150 cm,8,0
+leakage columns,1,0
+duplicate player_id,0,0

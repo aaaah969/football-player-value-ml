@@ -1,0 +1,35 @@
+{
+  "raw_rows": 50149,
+  "raw_columns": 26,
+  "rows_in_scope": 18404,
+  "clean_columns": 15,
+  "impossible_heights_set_to_nan": 8,
+  "duplicate_rows": 0,
+  "target_skew_raw": 8.07,
+  "target_skew_log1p": 0.41,
+  "leakage_column_dropped": "highest_market_value_in_eur",
+  "clean_file": "data/processed/players_task1_clean.csv",
+  "clean_file_status": "verified",
+  "figures": [
+    "1_8_value_bands.png",
+    "2_3_outlier_boxplots.png",
+    "2_4_target_raw_vs_log.png",
+    "3_1_category_counts.png",
+    "3_1_numeric_distributions.png",
+    "3_2_feature_vs_target.png",
+    "3_3_feature_vs_feature.png",
+    "3_4_spearman_correlation.png",
+    "3_5_value_by_age_and_position.png"
+  ],
+  "random_state": 42,
+  "reference_date": "2026-06-12",
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0"
+  }
+}

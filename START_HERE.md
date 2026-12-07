@@ -31,10 +31,10 @@ All docs are listed in [`docs/README.md`](docs/README.md).
 
 | File | Course task | What happens inside |
 |---|---|---|
-| [`notebooks/task1_data_cleaning_eda.ipynb`](notebooks/task1_data_cleaning_eda.ipynb) | Task 1 | load 50,149 players → keep 18,404 active players with a value → clean them (8 impossible heights, missing caps and league, leak column dropped) → treat outliers (log target) → EDA |
-| [`notebooks/task2_features_preprocessing.ipynb`](notebooks/task2_features_preprocessing.ipynb) | Task 2 | 26 features (age, contract, last-12-month form) → 80/20 split with the test set **locked** → preprocessing learned on train only (26 features → 133 columns) |
+| [`notebooks/task1_data_cleaning_eda.ipynb`](notebooks/task1_data_cleaning_eda.ipynb) | Task 1 | §00 setup → §01 data understanding (1.1–1.8) → §02 cleaning: keep 18,404 active players with a value, missing values with evidence, leak column proved and dropped, 8 impossible heights, duplicates, outliers (log target), **saved file verified, not overwritten** (2.5) → §03 EDA (3.1–3.5) → §04 conclusion and checklist. Figures and tables in `notebooks/outputs/task1/` |
+| [`notebooks/task2_features_preprocessing.ipynb`](notebooks/task2_features_preprocessing.ipynb) | Task 2 | §00 setup → §01 26 features (age, contract, last-12-month form) → §02 the locked 80/20 split, **repeated and proved by its test fingerprint** (`guard.split` is not called again) → §03 preprocessing learned on train only (26 features → 133 columns) → §04 checks and **saved files verified, not overwritten** → §05 conclusion and checklist. Figures and tables in `notebooks/outputs/task2/` |
 | [`notebooks/task3_model_comparison.ipynb`](notebooks/task3_model_comparison.ipynb) | Task 3 | 13 sections: setup → data checks → research table → shared pipeline and 5-fold CV → defaults (dummy, Ridge, Random Forest, HistGB) → tuning → diagnostics → selection (HistGB, criteria table) → error analysis → **the single test run** (R² 0.733, read from the frozen predictions) → feature importance → saved pipeline verified, inference → checklist. Figures and tables in `notebooks/outputs/task3/` |
-| [`notebooks/task4_reliability_explainability.ipynb`](notebooks/task4_reliability_explainability.ipynb) | Task 4 | 80% ranges (3 methods; conformal chosen) → calibration → SHAP (global, dependence, waterfalls) → bias check by league and nationality |
+| [`notebooks/task4_reliability_explainability.ipynb`](notebooks/task4_reliability_explainability.ipynb) | Task 4 | §00 setup → §01 80% ranges (3 methods; conformal chosen), calibration, **interval card verified** → §02 SHAP (global, dependence, waterfalls, worst misses), bias check by league and nationality, **app files verified** (2.8) → §03 conclusion and checklist. Figures and tables in `notebooks/outputs/task4/` |
 
 ## 3 · The product: the trained model and the app
 
@@ -97,6 +97,7 @@ All docs are listed in [`docs/README.md`](docs/README.md).
 | `task2_preprocessor.joblib` · `task2_feature_info.json` | the fitted Task 2 preprocessor and the feature list by type |
 | `task3_cv_comparison.csv` | the model comparison table (CV R², gap, MAE, error %, time) |
 | `../notebooks/outputs/task3/` | written by the Task 3 notebook: its 8 figures, `cv_comparison.csv` (same numbers as above), `research_summary.csv`, `selection_criteria.csv`, `permutation_importance.csv`, `run_summary.json` |
+| `../notebooks/outputs/task1/`, `task2/`, `task4/` | written by the other three notebooks: their figures, small result tables (outliers, quality before/after, correlations, interval methods, calibration, worst misses…), `saved_file_checks.csv` (Tasks 2 and 4) and `run_summary.json`. They never write to `data/` or `models/` |
 | `task3_test_predictions.csv` | predictions from the single test run (saved so it is never scored again) |
 | `task4_shap_global.csv` · `task4_bias_by_league.csv` · `task4_bias_by_country.csv` | SHAP importance and the bias tables |
 | `report_feature_ablation.csv` | report §5: profile only vs + match counts vs all 26 features (made by `scripts/feature_ablation.py`) |

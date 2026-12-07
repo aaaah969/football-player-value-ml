@@ -1,0 +1,11 @@
+name,league,age,actual (€M),predicted OOF (€M),has match data,main pushes
+Santiago Beltrán,ARG1,22,9.0,0.27,0,"position -0.39, games -0.25"
+Marcel Reguła,PL1,20,7.0,0.22,0,"minutes -0.27, foot -0.27"
+Pedro Morisco,BRA1,22,5.0,0.16,0,"position -0.59, league_id +0.58"
+Patrik Mercado,UNKNOWN,23,5.5,0.29,0,"country_of_citizenship +0.23, games -0.22"
+Diego Rossi,KR1,21,0.01,0.18,0,"league_id -0.29, games -0.25"
+Hugo Sochurek,TS1,18,3.5,0.22,0,"games -0.25, minutes -0.23"
+Sergey Pinyaev,RU1,22,8.0,0.52,1,"league_id -0.40, minutes +0.16"
+Freitas,BRA1,23,0.05,0.75,0,"league_id +0.52, caps_missing -0.37"
+Pappu Hossain,UNKNOWN,27,0.01,0.15,0,"has_contract_info -0.30, age +0.26"
+Jordan James,FR1,22,12.0,0.82,0,"international_caps +0.50, country_of_citizenship -0.31"

@@ -1,7 +1,7 @@
 # Team briefing – Project B: Football Player Market Value (ML)
 
 > **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
-> **Last updated:** 2026-12-07 · **Updated by:** _(name)_ · **Version:** 3.1 (Task 3 notebook restructured into 13 sections; iteration 3 live in the app as "Fair value check"; team handbook PDF)
+> **Last updated:** 2026-12-07 · **Updated by:** _(name)_ · **Version:** 3.2 (all four course notebooks restructured in the reference style; iteration 3 live in the app as "Fair value check"; team handbook PDF)
 >
 > **Prefer one file?** [`docs/TEAM_HANDBOOK.pdf`](TEAM_HANDBOOK.pdf) contains this briefing plus definitions, every figure, app screenshots and all the code.
 
@@ -123,6 +123,7 @@ Target, who we predict for, the **reference date 2026-06-12** (we may only use w
   ```python
   train, _, test = guard.split(df, target="log_value", ...)   # 14,723 train / 3,681 test, seed 42
   ```
+  Since 2026-12-07 the notebook **does not call `guard.split` again** (that would re-freeze the test set and reset its one-time lock): `recreate_split()` repeats the same seed-42 permutation and stops unless the test fingerprint equals the frozen one (`cb5358cd…`).
 
 ### Step 8: Preprocessing (learned on train only)
 `ColumnTransformer`:
@@ -280,6 +281,7 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 | Live app | **Two pages.** Opens on **Fair value check** (iteration 3, saved 2026 predictions); **Estimate a value** (iteration 1) at `/estimate`. Typed-in / what-if estimates still use iteration 1: moving them to iteration 3 needs value and match history as inputs (optional next step). |
 | Team handbook | `docs/TEAM_HANDBOOK.pdf` – everything in one file; rebuild after doc changes |
 | Task 3 notebook | Restructured into 13 sections (2026-12-07); same models, settings and results, verified by a full re-run |
+| Tasks 1, 2, 4 notebooks | Restructured in the same style (2026-12-07): setup, task-sheet sections kept (§01–03 / §01–04 / §01–02), an interpretation after every result, labelled figures in `notebooks/outputs/`, conclusion and checklist. Same numbers; the files the later tasks and the app use are verified, not rewritten; all four ran in order |
 
 ---
 
@@ -310,6 +312,7 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 | 2026-12-06 | Make Fair value check the opening page | Users did not find the new page | user |
 | 2026-12-06 | Move planning docs to `docs/history/`, add `docs/README.md`, build `docs/TEAM_HANDBOOK.pdf` | One clear place for the team to read everything | user |
 | 2026-12-07 | Restructure the Task 3 notebook in the reference style (13 sections, interpretations, one colour per model, diagnosis, selection table, permutation importance); results unchanged, test read from frozen predictions, saved model not overwritten | Clearer for graders and the team; no new test scoring | user |
+| 2026-12-07 | Restructure the Task 1, 2 and 4 notebooks in the same reference style; keep the task-sheet section numbers; verify `players_task1_clean.csv`, the Task 2 files (split by fingerprint, no `guard.split`) and the four Task 4 app files instead of rewriting them | Same layout in all four notebooks for graders and the team; no data, model or test-set change | user |
 | | _next decision here_ | | |
 
 ---

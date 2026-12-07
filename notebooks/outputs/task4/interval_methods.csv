@@ -1,0 +1,4 @@
+,coverage (%),below interval (%),above interval (%),"median width (x, high/low)",median width (€)
+A: quantile models,73.77,13.05,13.18,6.09,1293483.74
+B: conformal ±q,80.01,9.83,10.15,7.62,1311316.61
+C: CQR (A + correction),80.02,9.95,10.03,7.88,1542707.54

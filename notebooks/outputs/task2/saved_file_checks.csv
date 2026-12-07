@@ -1,0 +1,7 @@
+,identical
+task2_train.csv = rebuilt training split,True
+"task2_test.csv rows = frozen test set (fingerprint, 2.2)",True
+task2_train_processed.csv = rebuilt processed train,True
+task2_preprocessor.joblib: same 133 output columns,True
+task2_preprocessor.joblib: same output on train and test,True
+task2_feature_info.json = rebuilt description,True

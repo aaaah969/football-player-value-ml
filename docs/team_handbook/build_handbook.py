@@ -336,6 +336,54 @@ TASK3_FIGURES = [   # notes match the notebook's interpretation cells
     ("11_permutation_importance.png", "Permutation importance on a held-out training fold: league (−0.18 R²) and age (−0.16) "
      "matter most, then contract, games, nationality and minutes."),
 ]
+COURSE_FIGURES = [   # (chapter, notebook, output folder, figures with notes matching the notebook's interpretation cells)
+    ("Task 1 notebook – data preparation and EDA", "notebooks/task1_data_cleaning_eda.ipynb", ROOT / "notebooks/outputs/task1", [
+        ("1_8_value_bands.png", "Players per market-value band (all 41,528 players with a value): 70% are worth under €0.5M, only 96 over "
+         "€50M; skewness 11.8."),
+        ("2_3_outlier_boxplots.png", "Outliers in the clean data: the IQR rule flags 2,387 raw values but only 176 after log1p; the top "
+         "values are real stars; height and caps stay within human limits."),
+        ("2_4_target_raw_vs_log.png", "Raw value (skew 8.07) vs log1p(value) (skew 0.41): the log keeps every row and makes the target "
+         "almost symmetric, so Task 2 models log_value."),
+        ("3_1_numeric_distributions.png", "Univariate: age centred on 26, height almost normal, caps and international goals heavily "
+         "skewed, some contracts already expired, log value nearly symmetric."),
+        ("3_1_category_counts.png", "The 15 most common positions, feet, leagues and nationalities; two thirds of players are "
+         "right-footed."),
+        ("3_2_feature_vs_target.png", "Feature vs target: league separates value most (Premier League median €12M), value peaks at 26–29 "
+         "(inverted U), longer contracts and more caps go with higher value, goalkeepers lowest."),
+        ("3_3_feature_vs_feature.png", "Caps and international goals rise together, goalkeepers and defenders are tallest, caps grow "
+         "with age."),
+        ("3_4_spearman_correlation.png", "Spearman correlation: contract months +0.45 and caps +0.25 with log value; age only −0.05 "
+         "because its effect goes up and then down. All VIF below 2."),
+        ("3_5_value_by_age_and_position.png", "Median value by age band and position: every position peaks at 27–29; goalkeepers are "
+         "cheapest and peak later (30–32)."),
+    ]),
+    ("Task 2 notebook – features and preprocessing", "notebooks/task2_features_preprocessing.ipynb", ROOT / "notebooks/outputs/task2", [
+        ("2_2_train_test_target.png", "Target distribution of the frozen split (verified by its fingerprint): train 14,723 and test "
+         "3,681 players, medians 13.30 vs 13.22, so the test set is a fair final check."),
+        ("3_3_columns_per_feature.png", "26 features become 133 model columns: nationality 56 (118 rare countries grouped), league 33, "
+         "sub-position 14, position 5, foot 4, every number and flag 1."),
+    ]),
+    ("Task 4 notebook – reliability and explainability", "notebooks/task4_reliability_explainability.ipynb", ROOT / "notebooks/outputs/task4", [
+        ("1_3_interval_coverage.png", "80% interval coverage by value band (out-of-fold): conformal (B, green) stays 73–84% in every "
+         "band; quantile models (A) and CQR (C) fail for expensive players (C 43% above €50M)."),
+        ("1_4_calibration.png", "Point predictions within 0.05 log of the actual mean in every decile; conformal intervals promised at "
+         "50–95% deliver the same coverage."),
+        ("2_2_shap_global.png", "Mean |SHAP| per feature on 3,000 training players: league 14.1%, age 11.9%, minutes 11.5%, contract "
+         "10.8%, games 10.2% of all pushes."),
+        ("2_2_shap_beeswarm.png", "Beeswarm of the 15 strongest model columns: more minutes, caps and contract months push value up; "
+         "caps_missing = 1 pushes it down."),
+        ("2_3_shap_dependence.png", "Effect shapes: age an upside-down U (peak 26–29), contract months a staircase up, caps and "
+         "minutes rising then flattening, height almost no effect."),
+        ("2_5_waterfall_star.png", "Star: Kylian Mbappé, model €141M vs actual €180M; every feature pushes up, led by 47 games and "
+         "3,756 minutes."),
+        ("2_5_waterfall_typical.png", "Typical: Matthias Köbbing (goalkeeper, Ligue 1), model €0.6M vs actual €0.1M; his squad role "
+         "is not in the data."),
+        ("2_5_waterfall_worst_miss.png", "Worst miss: Santiago Beltrán (22, goalkeeper, Argentina), model €0.27M vs actual €9M; no "
+         "match data, so his potential is invisible."),
+        ("2_7_bias_league_nationality.png", "Median signed % error by league (−11% to +15%) and nationality (−13% to +19%): no group "
+         "passes the ±20% line."),
+    ]),
+]
 NOTEBOOKS = ["notebooks/task1_data_cleaning_eda.ipynb", "notebooks/task2_features_preprocessing.ipynb",
              "notebooks/task3_model_comparison.ipynb", "notebooks/task4_reliability_explainability.ipynb"]
 
@@ -436,8 +484,14 @@ def build_html() -> str:
                f'<p class="note">{len(items)} figures written by <code>notebooks/task3_model_comparison.ipynb</code> to '
                f"<code>{TASK3_OUT.relative_to(ROOT).as_posix()}/</code>. The number before the name is the notebook section. "
                "Same models and numbers as iteration 1; the test figure is drawn from the frozen test predictions.</p>" + "".join(items)))
+    for title, nb_path, out_dir, figures in COURSE_FIGURES:
+        items = [f'<figure><img src="{img(out_dir / name)}"><figcaption><b>{html.escape(name)}</b> – {html.escape(note)}</figcaption></figure>'
+                 for name, note in figures]
+        ch.append((title, f'<p class="note">{len(items)} figures written by <code>{nb_path}</code> to '
+                          f"<code>{out_dir.relative_to(ROOT).as_posix()}/</code>. The number before the name is the notebook "
+                          "subsection. Same data and numbers as iteration 1.</p>" + "".join(items)))
     parts.append(("Figures", "Every figure the three pipeline iterations produced, each with the one-line explanation recorded at the time, "
-                  "plus the figures of the restructured Task 3 notebook.", ch))
+                  "plus the figures written by the restructured course notebooks (Tasks 1–4).", ch))
 
     # ---- Part 4: app
     shots = [("app_1_market_board.png", "Fair value check – market board (opening page)",

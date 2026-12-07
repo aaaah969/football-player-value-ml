@@ -1,0 +1,29 @@
+{
+  "features": 26,
+  "numeric": 16,
+  "binary": 5,
+  "categorical": 5,
+  "model_columns": 133,
+  "train_rows": 14723,
+  "test_rows": 3681,
+  "test_fingerprint_matches": true,
+  "test_touches_recorded": 3,
+  "players_with_recent_games_pct": 45.1,
+  "median_height_cm": 182.0,
+  "median_contract_months": 18.63,
+  "rare_countries_grouped": 118,
+  "saved_files_identical": true,
+  "figures": [
+    "2_2_train_test_target.png",
+    "3_3_columns_per_feature.png"
+  ],
+  "random_state": 42,
+  "reference_date": "2026-06-12",
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  }
+}
