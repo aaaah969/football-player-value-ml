@@ -1,0 +1,39 @@
+Feature,Action,Reason
+age,Added,Age in years on the reference date (from date_of_birth)
+age_sq,Added,Age squared: lets a linear model learn the peak at 27–29
+intl_goals_per_cap,Added,International goals per cap
+contract_months_left,Added,Months until the contract ends (from contract_expiration_date)
+games,Added,Games in the last 12 months (appearances.csv)
+minutes,Added,Minutes in the last 12 months
+goals,Added,Goals in the last 12 months
+assists,Added,Assists in the last 12 months
+yellow,Added,Yellow cards in the last 12 months
+red,Added,Red cards in the last 12 months
+goals_per90,Added,Goals per 90 minutes (0 below 270 minutes)
+assists_per90,Added,Assists per 90 minutes (0 below 270 minutes)
+minutes_share,Added,Share of each game played
+caps_missing,Added,Flag: caps were missing (never capped)
+no_league,Added,Flag: no current domestic league
+has_contract_info,Added,Flag: contract end date is known
+contract_expiring_12m,Added,Flag: contract ends within 12 months
+has_recent_games,Added,Flag: at least one game in the last 12 months
+league_id,Added,Renamed from current_club_domestic_competition_id
+highest_market_value_in_eur,Removed,Leakage: career-peak value contains the target
+market_value_in_eur,Removed,Becomes the target log_value = log1p(value)
+date_of_birth,Removed,Replaced by age
+contract_expiration_date,Removed,Replaced by contract_months_left
+"first_name, last_name, player_code",Removed,Identifiers / personal data
+"url, image_url",Removed,"Links, not predictive"
+agent_name,Removed,"Personal data with 2,000+ values"
+"city_of_birth, country_of_birth",Removed,Overlaps citizenship; too many values
+"current_club_id, current_club_name",Removed,Identifiers; club value would leak the target
+current_national_team_id,Removed,Identifier
+last_season,Removed,Constant after the scope filter
+"player_id, name",Removed,"Kept for display only, never a model input"
+height_in_cm,Retained,"Original column, cleaned in Task 1"
+international_caps,Retained,"Original column, cleaned in Task 1"
+international_goals,Retained,"Original column, cleaned in Task 1"
+position,Retained,"Original column, cleaned in Task 1"
+sub_position,Retained,"Original column, cleaned in Task 1"
+foot,Retained,"Original column, cleaned in Task 1"
+country_of_citizenship,Retained,"Original column, cleaned in Task 1"

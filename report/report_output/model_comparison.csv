@@ -1,0 +1,4 @@
+,median APE %,R² (log),80% range coverage %,test players
+"Iteration 1 (HistGB, random split)",46.37408652171674,0.7334786993216509,80.01,3681.0
+Copy last year's value (2026),33.33333333333356,0.7371272445466147,,19364.0
+"Iteration 3 (LightGBM, 2026 test)",25.2333063969922,0.8756644694824635,78.74406114439165,19364.0

@@ -1,0 +1,54 @@
+{
+  "task1": {
+    "raw_players": 50149,
+    "players_in_scope": 18404,
+    "target_skew_raw": 8.07,
+    "target_skew_log1p": 0.41,
+    "leakage_column_dropped": "highest_market_value_in_eur"
+  },
+  "task2": {
+    "features": 26,
+    "model_columns": 133,
+    "train_rows": 14723,
+    "test_rows": 3681
+  },
+  "task3": {
+    "model": "HistGB",
+    "cv_r2_mean": 0.7256,
+    "cv_r2_std": 0.0046,
+    "test_once": {
+      "R2 (log)": 0.7335,
+      "MAE (log)": 0.6263,
+      "RMSE (log)": 0.8303,
+      "MAE (€)": 1366706.1755,
+      "median APE (%)": 46.3741
+    },
+    "success_criteria": {
+      "R2 (log) >= 0.70": true,
+      "median APE <= 40%": false
+    }
+  },
+  "task4": {
+    "interval_method": "split-conformal",
+    "q_log": 1.0159,
+    "factor": 2.762,
+    "oof_coverage": 0.8001,
+    "flagged_leagues": 0,
+    "flagged_nationalities": 0
+  },
+  "iteration3": {
+    "test_rows": 19364,
+    "median_ape_pct": 25.23,
+    "r2_log": 0.8757,
+    "copy_last_year_median_ape_pct": 33.33,
+    "range_coverage_pct": 78.74,
+    "leagues_in_75_85": "16 of 33"
+  },
+  "checks": {
+    "files_unchanged": true,
+    "test_touches": {
+      "iteration 1": 3,
+      "iteration 3": 1
+    }
+  }
+}
