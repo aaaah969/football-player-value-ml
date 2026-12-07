@@ -17,13 +17,14 @@ All docs are listed in [`docs/README.md`](docs/README.md).
 
 ---
 
-## 1 · Read first: the whole story in 5 places
+## 1 · Read first: the whole story in 6 places
 
 | File | What it is | Why it matters |
 |---|---|---|
 | [`README.md`](README.md) | project overview, results, how to run | the front page of the repo |
 | [`docs/TEAM_HANDBOOK.pdf`](docs/TEAM_HANDBOOK.pdf) | **everything in one PDF** for the team | made by `docs/team_handbook/build_handbook.py` from the Markdown files, figures and code |
 | [`report/REPORT.md`](report/REPORT.md) | **the final course report** (13 sections; §13 = upgrade; screenshots in `report/screenshots/`) | what gets graded; every number points to its source |
+| [`report/project_report.pdf`](report/project_report.pdf) | **the whole-project report** in the layout of the reference notebook (28 pages): §01 data preparation (Task 1) → §02 features and split (Task 2) → §03 model selection and the single test (Task 3) → §04 ranges, calibration, SHAP and bias (Task 4) → §05 iteration 3 and the app → §06 final checks → conclusion. Source: [`report/project_report.ipynb`](report/project_report.ipynb) (also `project_report.html`); its tables and 7 figures in `report/report_output/`; the PDF is rebuilt by `python report/build_pdf.py` | the whole project in one readable document; it only reads saved files, re-scores no test set, and its §6.1 proves that no data, model or guard file changed |
 | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | one page on the model: use, data, scores, limits, fairness | the quickest summary of the model |
 | the live app (link above) | the finished product | shows the model working |
 

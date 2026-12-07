@@ -6,10 +6,13 @@ What goes in (all read from the repository, so the PDF always matches the files)
   1. docs/team_handbook/00_project_at_a_glance.md  (definitions, dimensions, key numbers)
   2. diagrams drawn here with matplotlib            (-> docs/team_handbook/figures/)
   3. docs/TEAM_BRIEFING.md
-  4. every pipeline figure (iterations 1-3) with its note from the PIPELINE.md files
+  4. every pipeline figure (iterations 1-3) with its note from the PIPELINE.md files, the course-notebook figures and the
+     project report's figures (report/report_output/figures/)
   5. the app screenshots in report/screenshots/
-  6. the main documents in full (README, START_HERE, report, model card, pipeline records, change log, upgrade plan, baseline run)
-  7. every git-tracked Python file of the project, the code cells of the 4 course notebooks and the config files
+  6. the main documents in full (README, START_HERE, report, the text of the project report notebook, model card, pipeline
+     records, change log, upgrade plan, baseline run)
+  7. every git-tracked Python file of the project, the code cells of the 4 course notebooks and of the project report, and the
+     config files
 
 Needs: mistune, pygments, matplotlib, tornado (all in requirements-lock.txt) and Google Chrome or Microsoft Edge.
 """
@@ -315,7 +318,7 @@ CODE_GROUPS = [
     ("Iteration 2 scripts", ["ml_pipeline/iteration2/*.py"]),
     ("Iteration 3 scripts", ["ml_pipeline/iteration3/*.py"]),
     ("Environment and CI", ["requirements.txt", ".github/workflows/*.yml"]),
-    ("Documentation builders", ["docs/code_explainer/build.py", "docs/team_handbook/build_handbook.py"]),
+    ("Documentation builders", ["docs/code_explainer/build.py", "docs/team_handbook/build_handbook.py", "report/build_pdf.py"]),
 ]
 TASK3_OUT = ROOT / "notebooks/outputs/task3"
 TASK3_FIGURES = [   # notes match the notebook's interpretation cells
@@ -384,6 +387,24 @@ COURSE_FIGURES = [   # (chapter, notebook, output folder, figures with notes mat
          "passes the ±20% line."),
     ]),
 ]
+REPORT_NB = "report/project_report.ipynb"
+REPORT_OUT = ROOT / "report/report_output/figures"
+REPORT_FIGURES = [   # notes match the report's text and outputs
+    ("1_4_target_raw_vs_log.png", "Report 1.4: raw market value (skew 8.07) vs log1p(value) (skew 0.41) for the 18,404 players in "
+     "scope; every row is kept and the target is modelled on the log scale."),
+    ("3_2_cv_r2_by_model.png", "Report 3.2: best 5-fold CV R² per model on the training set (± fold std): HistGB 0.726, Random "
+     "Forest 0.686, Ridge 0.686, median dummy −0.012."),
+    ("3_4_test_actual_vs_predicted.png", "Report 3.4: the iteration-1 test set drawn from the frozen predictions (R² 0.733, median "
+     "error 46.4%); the report recomputes the metrics and re-scores nothing."),
+    ("3_5_permutation_importance.png", "Report 3.5: top 10 features by permutation importance: league (−0.18 R²) and age (−0.16), "
+     "then contract, games, nationality and minutes."),
+    ("4_1_coverage_by_band.png", "Report 4.1: out-of-fold coverage of the 80% range per value band: conformal (B, chosen) stays "
+     "73–84% in every band; quantile models (A) and CQR (C) fall far short above €10M."),
+    ("5_3_it3_coverage_by_league.png", "Report 5.3: iteration-3 range coverage on the 2026 test for the 33 leagues with ≥ 200 "
+     "players; 16 are inside the 75–85% goal band (green), the rest range from about 60% to 89%."),
+    ("5_4_model_comparison.png", "Report 5.4: median % error and R² on each test set: iteration 1 46.4% / 0.733, copy last "
+     "year's value 33.3% / 0.737, iteration 3 25.2% / 0.876 (different players and questions, from frozen predictions)."),
+]
 NOTEBOOKS = ["notebooks/task1_data_cleaning_eda.ipynb", "notebooks/task2_features_preprocessing.ipynb",
              "notebooks/task3_model_comparison.ipynb", "notebooks/task4_reliability_explainability.ipynb"]
 
@@ -394,6 +415,15 @@ def code_block(name: str, text: str, lexer_name: str | None = None) -> str:
     n = text.count("\n") + 1
     return (f'<div class="codefile"><div class="codehead"><span>{html.escape(name)}</span><span>{n} lines</span></div>'
             f"{highlight(text, lexer, fmt)}</div>")
+
+
+def report_text_html() -> str:
+    """The text (Markdown cells) of the project report notebook, in order; its # title is dropped like a document's."""
+    nb = nbformat.read(ROOT / REPORT_NB, as_version=4)
+    text = "\n\n".join(c.source for c in nb.cells if c.cell_type == "markdown")
+    text = re.sub(r"\A\s*#\s+[^\n]*\n", "", text, count=1)
+    md = mistune.create_markdown(renderer=Renderer((ROOT / REPORT_NB).parent, 1), plugins=["table", "strikethrough", "url"])
+    return md(text)
 
 
 # =========================================================================== assemble
@@ -490,8 +520,14 @@ def build_html() -> str:
         ch.append((title, f'<p class="note">{len(items)} figures written by <code>{nb_path}</code> to '
                           f"<code>{out_dir.relative_to(ROOT).as_posix()}/</code>. The number before the name is the notebook "
                           "subsection. Same data and numbers as iteration 1.</p>" + "".join(items)))
+    items = [f'<figure><img src="{img(REPORT_OUT / name)}"><figcaption><b>{html.escape(name)}</b> – {html.escape(note)}</figcaption></figure>'
+             for name, note in REPORT_FIGURES]
+    ch.append(("Project report – whole-project summary figures",
+               f'<p class="note">{len(items)} figures written by <code>{REPORT_NB}</code> to '
+               f"<code>{REPORT_OUT.relative_to(ROOT).as_posix()}/</code>. The number before the name is the report "
+               "subsection. Drawn from saved files and frozen predictions only.</p>" + "".join(items)))
     parts.append(("Figures", "Every figure the three pipeline iterations produced, each with the one-line explanation recorded at the time, "
-                  "plus the figures written by the restructured course notebooks (Tasks 1–4).", ch))
+                  "plus the figures written by the restructured course notebooks (Tasks 1–4) and by the project report.", ch))
 
     # ---- Part 4: app
     shots = [("app_1_market_board.png", "Fair value check – market board (opening page)",
@@ -515,6 +551,10 @@ def build_html() -> str:
             ("Upgrade plan (history)", "docs/history/UPGRADE_PLAN.md"), ("Day-1 baseline run (history)", "docs/history/BASELINE_RUN.md"),
             ("Documents index", "docs/README.md")]
     ch = [(t, f'<p class="note">Source: <code>{p}</code></p>' + md_to_html(ROOT / p, shift=1)) for t, p in docs]
+    ch.insert(3, ("Project report – the whole project in the template layout",
+                  f'<p class="note">Source: the text cells of <code>{REPORT_NB}</code>. Its code, outputs and figures are in '
+                  "<code>report/project_report.pdf</code> (rebuilt by <code>report/build_pdf.py</code>); its figures are also in "
+                  "the Figures part and its code cells in the Code part.</p>" + report_text_html()))
     parts.append(("Documents", "The project's main Markdown documents, in full. Not included: docs/history/PROJECT_PLAN.md "
                   "(the planning document written before the work, covering two projects) and CODE_EXPLAINED.html (open it in a browser).", ch))
 
@@ -534,9 +574,15 @@ def build_html() -> str:
         cells = [c for c in nb.cells if c.cell_type == "code" and c.source.strip()]
         text = "\n\n".join(f"# ── cell {i} ──\n{c.source.rstrip()}" for i, c in enumerate(cells, 1))
         nb_blocks.append(code_block(f"{nb_path}  ({len(cells)} code cells)", text, "python"))
-    ch.append(("Course notebooks (code cells)", '<p class="note">The code cells of the four graded notebooks, in order. '
+    nb = nbformat.read(ROOT / REPORT_NB, as_version=4)
+    cells = [c for c in nb.cells if c.cell_type == "code" and c.source.strip()]
+    text = "\n\n".join(f"# ── cell {i} ──\n{c.source.rstrip()}" for i, c in enumerate(cells, 1))
+    nb_blocks.append(code_block(f"{REPORT_NB}  ({len(cells)} code cells)", text, "python"))
+    ch.append(("Course notebooks and project report (code cells)", '<p class="note">The code cells of the four graded notebooks '
+               'and of the project report, in order. '
                "Outputs and text cells are in the notebooks themselves.</p>" + "".join(nb_blocks)))
-    parts.append(("Code", "Every Python file of the project (git-tracked), the code cells of the four course notebooks and the "
+    parts.append(("Code", "Every Python file of the project (git-tracked), the code cells of the four course notebooks and of the "
+                  "project report, and the "
                   "configuration files, with line numbers. Not included: the explanation texts of the code explainer and the original "
                   "project's files.", ch))
 
