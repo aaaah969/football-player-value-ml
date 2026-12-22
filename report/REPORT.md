@@ -330,18 +330,23 @@ Source: `notebooks/task4_reliability_explainability.ipynb` §02.
 
 ## 9. Deployment – Streamlit app
 **Live:** https://football-player-value-ml.streamlit.app (Streamlit Community Cloud, Python 3.12, pinned
-`app/requirements.txt`). Every push to `main` redeploys it. The app has two pages behind `app/streamlit_app.py`:
-**Estimate a value** (`app/app_pages/estimate.py`, logic in `app/predictor.py`; this section) and **Fair value check**
-(`app/app_pages/fair_value_check.py`, iteration-3 model; see below). The app opens on **Fair value check**, the
-newer model; **Estimate a value** is at `/estimate`. The logic of both stays outside Streamlit so it
+`app/requirements.txt`). Every push to `main` redeploys it. The app has four pages behind `app/streamlit_app.py`:
+**Estimate a value** (`app/app_pages/estimate.py`, logic in `app/predictor.py`; this section), **Fair value check**
+(`app/app_pages/fair_value_check.py`, iteration-3 model; see below), **Value predictor** (`value_predictor.py`, the saved
+iteration-3 model on changed or typed-in inputs) and **Data explorer** (`data_explorer.py`, the 2022–2025 data). The app opens on **Fair value check**, the
+newer model; **Estimate a value** is at `/estimate`. The logic of every page stays outside Streamlit so it
 can be tested.
-Screenshots (local run of the committed app, 2026-12-06; files in `report/screenshots/`):
+Screenshots (local run of the app, 2026-12-22; files in `report/screenshots/`):
 
 | Fair value check – market board (opening page) | Fair value check – player view |
 |---|---|
 | ![Market board](screenshots/app_1_market_board.png) | ![Player view](screenshots/app_2_player_view.png) |
-| **Fair value check – "Can you trust it?"** | **Estimate a value – existing player** |
-| ![Can you trust it](screenshots/app_3_trust.png) | ![Estimate a value](screenshots/app_4_estimate.png) |
+| **Fair value check – "Can you trust it?"** | **Value predictor – what-if** |
+| ![Can you trust it](screenshots/app_3_trust.png) | ![Value predictor](screenshots/app_5_value_predictor.png) |
+| **Data explorer – skewness** | **Estimate a value – what-if player** |
+| ![Data explorer](screenshots/app_6_data_explorer.png) | ![Estimate a value](screenshots/app_4_estimate.png) |
+
+Player photos via Wikimedia Commons: Erling Haaland by Jahrenvisuals (CC BY 4.0), all others by Bryan Berlin (CC BY-SA 4.0).
 
 **What it does:**
 - **Loading:** it loads the full fitted pipeline (`models/task3_best_pipeline.joblib`), the interval card and `models/app_schema.json`. Input limits and category lists come from the **training split only**.
@@ -383,6 +388,13 @@ Screenshots (local run of the committed app, 2026-12-06; files in `report/screen
   - *12.6 contract months lowers it (×0.72)*
   - *1,288 minutes raises it (×1.34)*
   - *23 caps raises it (×1.32)*
+
+**Page "Value predictor"** (iteration 3). Change a 2026 player's recent numbers, or describe a new player, and the saved
+model gives a hypothetical value, its 80% range and the six biggest reasons. It computes no score, so the 2026 test stays
+used once.
+
+**Page "Data explorer"** (2022–2025 data only). Skewness and kurtosis before and after a transformation, a pairplot, and PCA
+with player groups; the same analysis is in `report/eda_report.html`.
 
 **Page "Fair value check"** (iteration 3, §13). For each of the 19,364 players in the 2026 snapshot it sets
 Transfermarkt's value next to the model's value and 80% range and gives a verdict: below, within or above the range.

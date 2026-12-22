@@ -400,7 +400,7 @@ def trust_view() -> None:
         "- **Per-league ranges are reported, not promised.** Overall and per player type the range is honest; "
         "some leagues sit a few points outside 75–85% in any one year.\n"
         "- The earlier model (iteration 1, typical error ~46%) is described in the project report "
-        "(`report/project_report.pdf`); it is not part of this app.")
+        "(`report/project_report.pdf`) and runs on the page **Estimate a value**.")
 
 
 {"market": market_board, "player": player_view, "trust": trust_view}[view]()

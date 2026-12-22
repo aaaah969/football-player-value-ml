@@ -223,7 +223,7 @@ Every model is scored on the **same 5 cross-validation folds on train only**:
 | E18 | Fresh install failed (SSL certificate error, then a timeout) | `--use-feature=truststore` and `--timeout 120 --retries 10` |
 | E19 | The live app was asleep after the push (Streamlit Cloud sleeps idle apps) | Woken from the page; first load takes about a minute |
 | E20 | Users saw **no difference** after going live: the app still opened on the old page, and the new page hid behind a small link (behind **»** on phones) | Made Fair value check the opening page; old `/fair-value` links still work |
-| E21 | Report screenshots | Taken from a local run through Chrome's DevTools protocol; saved in `report/screenshots/` and used in report §9 and the handbook |
+| E21 | Report screenshots | Taken from a local run (retaken 2026-12-22 in the new design, six pictures); saved in `report/screenshots/` and used in report §9 and the handbook |
 | E22 | `pytest` run from the repo root also collected `ml_pipeline/iteration3/it3_06_final_test.py` (2026-12-07) | Its own lock (`assert test_touches == 0`) stopped it on import, before any data was read; counters stayed 3 and 1. **Always run `pytest tests`** (as CI does) |
 
 ---

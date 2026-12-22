@@ -534,17 +534,21 @@ def build_html() -> str:
 
     # ---- Part 4: app
     shots = [("app_1_market_board.png", "Fair value check – market board (opening page)",
-              "Filters, KPIs, the scatter of Transfermarkt value against the model's fair value (blue below, gray within, red above the range), league bars and the discount/premium boards."),
+              "Filters, KPIs, the scatter of Transfermarkt value against the model's fair value (blue below, gray within, red above the range), league bars and the player lists (here: most valuable). Player photos via Wikimedia Commons: Erling Haaland by Jahrenvisuals (CC BY 4.0), all others by Bryan Berlin (CC BY-SA 4.0)."),
              ("app_2_player_view.png", "Fair value check – player view",
               "One player: the range rail, the four headline numbers, the six biggest reasons as multipliers, the value history since 2018 and the data behind it."),
              ("app_3_trust.png", "Fair value check – \"Can you trust it?\"",
               "The one-time 2026 test: error against the baselines, range coverage per player type and per league, and the limits."),
-             ("app_4_estimate.png", "Estimate a value (iteration 1)",
-              "An existing player: estimate, 80% range, the real value and the SHAP reasons. What-if players can be typed in.")]
+             ("app_5_value_predictor.png", "Value predictor (iteration 3)",
+              "A what-if: Vitinha with the same numbers at age 31. The amber value is hypothetical; the purple one is the model's recorded value."),
+             ("app_6_data_explorer.png", "Data explorer",
+              "Market value before and after the log (skewness 9.62 to 0.55), every column's skewness, and what the log does for a simple model. 2022-2025 data only."),
+             ("app_4_estimate.png", "Estimate a value (iteration 1, the first model)",
+              "A typed-in what-if player: estimate, 80% range and the SHAP reasons. Existing players can be searched too.")]
     figs = "".join(f'<figure class="shot"><img src="{img(ROOT / "report/screenshots" / f, quality=88)}"><figcaption><b>{html.escape(t)}.</b> {html.escape(c)}</figcaption></figure>'
                    for f, t, c in shots)
-    parts.append(("The app", "Screenshots of the first two pages in their earlier design (6 December 2026). Since 22 December the app has four "
-                  "pages and a dark design: Fair value check, Value predictor, Data explorer and Estimate a value. "
+    parts.append(("The app", "Screenshots of all four pages (local run of the app, 22 December 2026): Fair value check, Value predictor, "
+                  "Data explorer and Estimate a value. "
                   "Live: https://football-player-value-ml.streamlit.app", [("Screenshots", figs)]))
 
     # ---- Part 5: documents
