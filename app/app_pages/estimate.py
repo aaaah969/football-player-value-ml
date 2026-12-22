@@ -13,6 +13,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import predictor as P  # noqa: E402  (app/predictor.py)
+import ui_theme as UI  # noqa: E402
 
 
 # --------------------------------------------------------------------------- cached loading (once per server)
@@ -52,10 +53,10 @@ def push_chart(pushes: pd.Series, X: pd.DataFrame, n: int = 10) -> go.Figure:
     vals = list(top.values) + [rest]
     fig = go.Figure(go.Bar(
         x=vals[::-1], y=names[::-1], orientation="h",
-        marker_color=["#1d8a4a" if v > 0 else "#c0392b" for v in vals[::-1]],
+        marker_color=["#00a888" if v > 0 else "#eb6263" for v in vals[::-1]],
         text=[f"×{np.exp(v):.2f}" for v in vals[::-1]], textposition="outside",
         hovertemplate="%{y}<br>push on log value: %{x:.2f}<extra></extra>"))
-    fig.add_vline(x=0, line_color="#555", line_width=1)
+    fig.add_vline(x=0, line_color="#71717A", line_width=1)
     pad = max(abs(min(vals)), abs(max(vals))) * 0.25
     fig.update_layout(height=40 * (n + 1) + 60, margin=dict(l=10, r=10, t=10, b=30),
                       xaxis=dict(title="push on log value (right = raises value)",
@@ -78,14 +79,14 @@ def show_result(X: pd.DataFrame, warnings: list, actual: float | None = None, sp
     res = P.predict(art, X)
     c1, c2, c3 = st.columns([1.2, 1.4, 1.2])
     c1.metric("Estimated market value", P.fmt_eur(res["value"]),
-              help="A model estimate of the Transfermarkt market value – not a transfer fee.")
+              help="A model estimate of the Transfermarkt market value – not a transfer fee.", border=True)
     c2.metric(f"{res['coverage']:.0%} range", f"{P.fmt_eur(res['low'])} – {P.fmt_eur(res['high'])}",
               help=f"In cross-validation, {res['coverage']:.0%} of training players had their real value inside "
-                   "a range built this way (it is wide because typical errors are ~46%).")
+                   "a range built this way (it is wide because typical errors are ~46%).", border=True)
     if actual is not None:
         inside = res["low"] <= actual <= res["high"]
         c3.metric("Real Transfermarkt value", P.fmt_eur(actual),
-                  delta=f"{(res['value'] - actual) / actual:+.0%} model vs real", delta_color="off")
+                  delta=f"{(res['value'] - actual) / actual:+.0%} model vs real", delta_color="off", border=True)
         note = "inside" if inside else "**outside**"
         seen = ("This player was in the **test set**: the model never saw him while learning."
                 if split == "test" else
@@ -130,9 +131,12 @@ def load_into_form(player: pd.Series):
 ensure_defaults()
 
 # --------------------------------------------------------------------------- page
-st.title("⚽ Football player market value")
+UI.apply()
+UI.page_title("First model · iteration 1", "Estimate a value")
 st.markdown("Estimate a player's **Transfermarkt market value** from his profile and last 12 months of matches, "
             "with an honest **range** and a plain explanation. Reference date: **12 June 2026**.")
+st.caption("This is the course's first model. It does not see past values, so its typical error is about 46%. "
+           "The later model on the other pages has a typical error of about 25%.")
 tab_value, tab_model = st.tabs(["💶 Estimate a value", "📊 How the model works"])
 
 with tab_value:
@@ -211,17 +215,17 @@ with tab_model:
         f"- **Target:** log(1 + market value). Predictions are turned back into euros.")
     t = card["test_once"]
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Test R² (log)", f"{t['R2 (log)']:.3f}", help="Share of the differences in value the model explains.")
-    m2.metric("CV R² (log)", f"{card['cv_5fold_on_train']['R2 (log)']:.3f}")
-    m3.metric("Typical error (test)", f"{t['median APE (%)']:.0f}%", help="Median absolute % error.")
+    m1.metric("Test R² (log)", f"{t['R2 (log)']:.3f}", help="Share of the differences in value the model explains.", border=True)
+    m2.metric("CV R² (log)", f"{card['cv_5fold_on_train']['R2 (log)']:.3f}", border=True)
+    m3.metric("Typical error (test)", f"{t['median APE (%)']:.0f}%", help="Median absolute % error.", border=True)
     m4.metric("Range coverage (CV)", f"{interval['oof_coverage']['overall']:.0%}",
-              help="Share of training players whose real value fell inside their 80% range (out-of-fold).")
+              help="Share of training players whose real value fell inside their 80% range (out-of-fold).", border=True)
 
     st.subheader("What drives value (SHAP, 3,000 training players)")
     sg = shap_global.rename(columns={shap_global.columns[0]: "feature"}).head(12)
     sg["feature"] = sg["feature"].map(lambda f: LABELS.get(f, f))
     fig = go.Figure(go.Bar(x=sg["share_of_abs_shap_pct"][::-1], y=sg["feature"][::-1], orientation="h",
-                           marker_color="#1d2bd8", text=sg["share_of_abs_shap_pct"][::-1].map(lambda v: f"{v:.1f}%"),
+                           marker_color=UI.PURPLE, text=sg["share_of_abs_shap_pct"][::-1].map(lambda v: f"{v:.1f}%"),
                            textposition="outside"))
     fig.update_layout(height=420, margin=dict(l=10, r=40, t=10, b=30), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
                       xaxis_title="share of all SHAP pushes (%)")
@@ -248,3 +252,5 @@ with tab_model:
         "- Match data covers the main competitions only. **No match data** is the model's weakest case.\n"
         "- League and nationality effects reflect *this dataset* (which players are tracked), not a judgement on "
         "any country.")
+
+UI.footer()

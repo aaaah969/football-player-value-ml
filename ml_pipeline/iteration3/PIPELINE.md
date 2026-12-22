@@ -55,7 +55,7 @@ Model rationale:
 ## Test strategy approval and an incident (2026-12-06)
 - The user approved a new test strategy on 2026-12-05 (temporal holdout) and Gate A of this iteration on 2026-12-06.
   The 2026 snapshot gets its own guard record in this folder; no override of the iteration-1 lock is needed.
-- Incident: the approval line in `ml_pipeline/PIPELINE.md` was first worded as an override of "final test". The guard read
+- Incident: the approval line in `ml_pipeline/PIPELINE.md` was first worded so that the guard took it as an unlock of the iteration-1 test set. The guard read
   it as permission to score the iteration-1 test set again, so two runs of the test suite (`tests/test_src.py`, which
   calls `src/evaluate.py`) re-scored it: `.guard_state.json` test_touches 1 → 3. Same frozen iteration-1 model, same
   R² 0.7335; no model, feature or setting was chosen from it. With the user's OK the line was reworded on 2026-12-06,
@@ -94,3 +94,12 @@ Model rationale:
 - **Not done:** deployment (live app unchanged), nothing committed.
 - **Update (later on 2026-12-06):** step 15 done with the user's OK: page *Fair value check* built from the saved 2026 predictions, merged into `main` (`665ba12`) and made the app's opening page (`0156fa5`). The test was not scored again (`test_touches` stays 1).
 - Note: unseen categories in 2026 (e.g. a new country) become missing for LightGBM; pandas warns this will need an explicit mapping in a future pandas version.
+
+## Update 2026-12-17: Value predictor page (inference contract extended)
+- The app now also scores rows with the saved model (`src/predictor.py`): what-if changes to a 2026 snapshot player
+  and a form for a new player (`src/feature_inputs.py`, same formulas and missing-value conventions as `features_v3`).
+  No model was retrained and no setting changed. No metric is computed on 2026 rows, `test_touches` stays 1;
+  `tests/test_value_predictor.py` checks that reloading reproduces every saved 2026 prediction and 80% range exactly.
+- Value history entered for a new player must be dated on or before 2025-06-12 (the contract-v3 rule), enforced in
+  `feature_inputs.build_row`.
+

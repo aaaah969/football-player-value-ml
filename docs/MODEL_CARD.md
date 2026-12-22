@@ -5,7 +5,8 @@ Machine-readable versions: [`models/task3_model_card.json`](../models/task3_mode
 
 > **Two models, both in the live app.** The page **Estimate a value** runs **iteration 1** (this card, sections "Model" to
 > "Monitoring"). The opening page **Fair value check** shows the stronger **iteration-3 model**, tested once on 2026: see the last
-> section. That page reads saved predictions (`models/fv_*`), so the app does not re-run LightGBM.
+> section. That page reads saved predictions (`models/fv_*`). The page **Value predictor** runs the same saved iteration-3 model
+> on changed or typed-in inputs: hypothetical estimates, never a new test score.
 
 ## Model
 | | |
@@ -78,7 +79,7 @@ same R²). The line was reworded, so the lock holds again (`report/REPORT.md` §
 See `ml_pipeline/PIPELINE.md` (step 16): watch input drift (age, minutes, league mix, share without match data)
 and retrain when R² < 0.70 or median % error > 50% on a new snapshot, or every transfer window.
 
-## Iteration 3 model – tested once, live as the page "Fair value check"
+## Iteration 3 model – tested once, live as the pages "Fair value check" and "Value predictor"
 | | |
 |---|---|
 | Algorithm | LightGBM 4.7 (`LGBMRegressor`), absolute-error loss, 1,000 trees, 127 leaves, learning rate 0.015, native categories (`ml_pipeline/iteration3/it3_choice.json`) |
@@ -97,6 +98,9 @@ and retrain when R² < 0.70 or median % error > 50% on a new snapshot, or every 
 All agreed goals met (error ≤ 30%, R² ≥ 0.85, beats copy, range 75–85% overall and per player type).
 **In the app:** `scripts/build_fair_value_data.py` reloads `models/it3_lightgbm.txt`, checks it reproduces the saved 2026
 predictions (tolerance 1e-6) and writes `models/fv_*` (value, range, verdict, top-6 SHAP pushes, value history).
+**Value predictor:** `src/predictor.py` reloads the model and `src/feature_inputs.py` builds the 41 inputs with the training
+formulas; `tests/test_value_predictor.py` checks it reproduces every saved 2026 prediction. Inputs outside the training range
+are flagged, because trees cannot extrapolate.
 **Limits:** players without value history (~55% error) and young players (~50%) stay hard; C1 and Argentina ~43%;
 per-league range coverage moves with Transfermarkt's league-by-league revaluation timing. Full record:
 `ml_pipeline/iteration3/PIPELINE.md`; report §13.

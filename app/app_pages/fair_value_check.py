@@ -12,6 +12,9 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fair_value as FV  # noqa: E402
 import fv_charts as FC  # noqa: E402
+import league_flags as LF  # noqa: E402
+import player_images as PI  # noqa: E402
+import ui_theme as UI  # noqa: E402
 
 VIEWS = {"market": ":material/scatter_plot: Market board", "player": ":material/person_search: Player view",
          "trust": ":material/verified: Can you trust it?"}
@@ -49,7 +52,13 @@ def league_names() -> dict[str, str]:
     return FV.load_league_names()
 
 
+@st.cache_data(show_spinner=False)
+def photo_credits() -> dict:
+    return PI.load_credits()
+
+
 P, NAMES = players(), league_names()
+FLAGS = LF.flagged_names(NAMES)          # display only: league IDs and filters use the codes
 LEAGUES_BY_SIZE = FV.league_table(P, NAMES)["league_id"].tolist()
 
 
@@ -120,7 +129,8 @@ def card_header(title: str, caption: str | None = None):
 init_state()
 
 # --------------------------------------------------------------------------- page header
-st.title("Fair value check", anchor=False)
+UI.apply()
+UI.page_title("Market value analytics · 2026", "Fair value check")
 st.markdown(
     "Is a player's **Transfermarkt value** in line with what his data says? For all "
     f"**{len(P):,} players** valued in the year to **12 June 2026**, a model that learned only from 2022–2025 "
@@ -132,7 +142,7 @@ view = st.segmented_control("View", list(VIEWS), format_func=VIEWS.get, default=
 # =========================================================================== market board
 def market_board() -> None:
     with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
-        st.multiselect("Leagues", LEAGUES_BY_SIZE, format_func=lambda c: NAMES.get(c, c), key="fv_leagues",
+        st.multiselect("Leagues", LEAGUES_BY_SIZE, format_func=lambda c: FLAGS.get(c, c), key="fv_leagues",
                        placeholder="All leagues", width=300)
         st.pills("Position", FV.POSITIONS, selection_mode="multi", key="fv_positions")
         st.pills("Verdict", FV.VERDICT_ORDER, selection_mode="multi", key="fv_verdicts",
@@ -146,7 +156,7 @@ def market_board() -> None:
     ss = st.session_state
     f = FV.Filters(ss.fv_leagues, ss.fv_positions, ss.fv_verdicts, ss.fv_age, ss.fv_value)
     shown = FV.apply_filters(P, f)
-    st.caption(f"Showing {len(shown):,} of {len(P):,} players: {f.describe(NAMES)}.")
+    st.caption(f"Showing {len(shown):,} of {len(P):,} players: {f.describe(FLAGS)}.")
     if shown.empty:
         st.info("No player matches these filters. Widen the age or value range, or press **Reset**.",
                 icon=":material/filter_alt_off:")
@@ -167,7 +177,7 @@ def market_board() -> None:
                   help="Median of Transfermarkt value ÷ model value − 1. Near 0% = no overall lean.")
 
     left, right = st.columns([1.55, 1], gap="medium")
-    with left, st.container(border=True):
+    with left, UI.card("fv1"):
         card_header("Transfermarkt value against the model's fair value",
                     "Each dot is a player. On the dashed line both agree. Click a dot to open the player.")
         option, src = FC.market_scatter(shown)
@@ -175,8 +185,8 @@ def market_board() -> None:
         st.echarts_chart(option, height=470, key="fv_scatter", on_select=on_scatter_select,
                          alt=f"Transfermarkt value against model value for {len(shown):,} players; "
                              f"{k['share']['below']:.0%} below and {k['share']['above']:.0%} above their range")
-    with right, st.container(border=True):
-        table = FV.league_table(shown, NAMES)
+    with right, UI.card("fv2"):
+        table = FV.league_table(shown, FLAGS)
         top = table.head(25)
         card_header("Leagues", "Share of players below, within and above their range, biggest leagues first. "
                                "Click a bar to filter on that league.")
@@ -185,7 +195,7 @@ def market_board() -> None:
                          FC.league_height(len(top)), key="fv_league_chart", on_select=on_league_select,
                          alt="Share of players below, within and above their range in each league")
 
-    with st.container(border=True):
+    with UI.card("fv3"):
         controls = card_header("Players", "Discounts and premiums: players worth €1M+ on either number, ranked by "
                                           "how far outside their range they sit. Gap = Transfermarkt value against "
                                           "the model value.")
@@ -196,9 +206,10 @@ def market_board() -> None:
             st.info(f"No player in this selection is {FV.VERDICTS[board].label.lower()}.", icon=":material/info:")
             return
         ids = rows["player_id"].astype(int).tolist()
+        featured_cards(rows.head(6))
         view_df = pd.DataFrame({
             "open": ":material/open_in_new: Open", "player": rows["name"], "club": rows["club"],
-            "league": rows["league_id"].map(lambda c: NAMES.get(c, c)), "position": rows["position"],
+            "league": rows["league_id"].map(lambda c: FLAGS.get(c, c)), "position": rows["position"],
             "age": rows["age"].round(0).astype(int), "transfermarkt": rows["tm_value_eur"],
             "model": rows["model_value_eur"], "low": rows["low_eur"], "high": rows["high_eur"],
             "gap": rows["gap_pct"] / 100, "verdict": rows["verdict"].map(VERDICT_TEXT),
@@ -225,6 +236,22 @@ def market_board() -> None:
                      alt=f"{BOARDS[board].split(': ', 1)[-1]} among the filtered players, with their values and range")
 
 
+def featured_cards(rows: pd.DataFrame) -> None:
+    """The first players of the selected list as premium cards; "Open" shows the player view."""
+    cols = st.columns(6, gap="small")
+    for col, (_, r) in zip(cols, rows.iterrows()):
+        pid = int(r["player_id"])
+        with col:
+            box = UI.player_card(f"mb-{pid}", PI.image_for(pid), r["name"],
+                                 [f"{LF.league_flag(r['league_id'])} {r['club']}"],
+                                 stats=[("Market", FV.fmt_eur(r["tm_value_eur"])),
+                                        ("Model", FV.fmt_eur(r["model_value_eur"])),
+                                        ("Gap", f"{r['gap_pct']:+.0f}%")])
+            with box:
+                st.button("Open", key=f"mb_open_{pid}", icon=":material/open_in_new:", type="tertiary",
+                          width="stretch", on_click=open_player, args=(pid,))
+
+
 # =========================================================================== player view
 def player_view() -> None:
     with st.container(horizontal=True, vertical_alignment="bottom"):
@@ -234,7 +261,7 @@ def player_view() -> None:
         if len(hits):
             st.selectbox(f"{len(hits)} match{'es' if len(hits) != 1 else ''}", hits["player_id"].astype(int).tolist(),
                          index=None, key="fv_pick", on_change=on_pick, width=420,
-                         format_func=lambda i: FV.player_label(P.loc[i], NAMES), placeholder="Pick a player")
+                         format_func=lambda i: FV.player_label(P.loc[i], FLAGS), placeholder="Pick a player")
         elif query:
             st.caption("No player or club matches that text.")
 
@@ -251,18 +278,31 @@ def player_view() -> None:
 
     row = P.loc[pid]
     v = FV.VERDICTS[row["verdict"]]
-    st.header(row["name"], anchor=False)
-    with st.container(horizontal=True, gap="small"):
-        st.badge(v.label, icon=f":material/{v.icon}:", color=v.color)
-        st.badge(row["club"], icon=":material/shield:", color="gray")
-        st.badge(NAMES.get(row["league_id"], row["league_id"]), icon=":material/trophy:", color="gray")
+    photo, info = st.columns([1.2, 5], gap="large")
+    with photo:
+        credit = PI.credit_for(pid, photo_credits())
         role = row["sub_position"] if isinstance(row["sub_position"], str) else row["position"]
-        st.badge(f"{role}, {row['age']:.0f} years", icon=":material/person:", color="gray")
-        if isinstance(row["country"], str):
-            st.badge(row["country"], icon=":material/flag:", color="gray")
-    st.markdown(FV.player_story(row))
+        UI.player_card(f"fv-{pid}", PI.image_for(pid), row["name"], [role, f"{row['age']:.0f} years"],
+                       stats=[("Market", FV.fmt_eur(row["tm_value_eur"])), ("Model", FV.fmt_eur(row["model_value_eur"]))],
+                       credit=credit.text() if credit else None, credit_url=credit.source_page if credit else None)
+    with info:
+        st.header(row["name"], anchor=False)
+        with st.container(horizontal=True, gap="small"):
+            st.badge(v.label, icon=f":material/{v.icon}:", color=v.color)
+            st.badge(row["club"], icon=":material/shield:", color="gray")
+            st.badge(FLAGS.get(row["league_id"], row["league_id"]), color="violet")
+            role = row["sub_position"] if isinstance(row["sub_position"], str) else row["position"]
+            st.badge(f"{role}, {row['age']:.0f} years", icon=":material/person:", color="gray")
+            if isinstance(row["country"], str):
+                st.badge(row["country"], icon=":material/flag:", color="gray")
+        st.markdown(FV.player_story(row))
+        if st.button("Try a what-if", icon=":material/tune:", key=f"fv_whatif_{pid}",
+                     help="Open the Value predictor with this player and change his numbers."):
+            st.session_state.vp_player = int(pid)
+            st.session_state.vp_view = "whatif"
+            st.switch_page("app_pages/value_predictor.py")
 
-    with st.container(border=True):
+    with UI.card("fv4"):
         card_header("Where his value sits",
                     "The shaded band is the model's 80% range; the pin is Transfermarkt's value (log scale).")
         st.echarts_chart(FC.range_rail(row), height=210, key=f"fv_rail_{pid}",
@@ -279,15 +319,15 @@ def player_view() -> None:
                   help="Transfermarkt value ÷ model value − 1. Minus = Transfermarkt is lower.")
 
     left, right = st.columns(2, gap="medium")
-    with left, st.container(border=True, height="stretch"):
-        r = FV.reasons_for(reasons(), pid, NAMES)
+    with left, UI.card("fv5", height="stretch"):
+        r = FV.reasons_for(reasons(), pid, FLAGS)
         card_header(f"Why the model says {FV.fmt_eur(row['model_value_eur'])}",
                     f"It starts from a typical player ({FV.fmt_eur(FV.load_base_value())}) and multiplies: "
                     "×1.50 = +50%, ×0.70 = −30%. The six biggest effects; smaller ones are left out.")
         if len(r):
             st.echarts_chart(FC.reason_bars(r), height=FC.reason_height(len(r)), key=f"fv_reasons_{pid}",
                              alt="Biggest reasons: " + "; ".join(r["text"].head(3)))
-    with right, st.container(border=True, height="stretch"):
+    with right, UI.card("fv6", height="stretch"):
         card_header("Transfermarkt value over time",
                     "Valuations since 2018. The model only saw values up to the dashed line.")
         h = history()
@@ -298,7 +338,7 @@ def player_view() -> None:
         else:
             st.caption("No dated valuations for this player.")
 
-    with st.container(border=True):
+    with UI.card("fv7"):
         card_header("The data behind it")
         prev = row["value_year_ago_eur"]
         st.table({
@@ -333,7 +373,7 @@ def trust_view() -> None:
                   help="Target 75–85% overall and for every player type.")
 
     left, right = st.columns(2, gap="medium")
-    with left, st.container(border=True, height="stretch"):
+    with left, UI.card("fv8", height="stretch"):
         card_header("Typical error, lower is better", "Median absolute % error on players the model had not seen.")
         st.echarts_chart(FC.error_bars(res, comp), height=220, key="fv_error_bars",
                          alt=f"Typical error: this model {res['median APE %']:.0f}% on 2026, against "
@@ -342,13 +382,13 @@ def trust_view() -> None:
         st.table({"Experienced players": f"{types['rest']:.1f}% inside", "No value history": f"{types['no history']:.1f}% inside",
                   "Young players (21 or under)": f"{types['age <= 21']:.1f}% inside"},
                  border="horizontal", alt="Share inside the 80% range for each player type")
-    with right, st.container(border=True):
+    with right, UI.card("fv9"):
         by = h["by_league"]
         ok = int(((by["coverage_pct"] >= 75) & (by["coverage_pct"] <= 85)).sum())
         card_header("Range honesty per league",
                     f"{ok} of {len(by)} leagues (200+ players) land in 75–85%. Transfermarkt revalues each league at "
                     "its own time, so a league's lean moves from year to year.")
-        st.echarts_chart(FC.coverage_bars(by, NAMES), height=FC.league_height(len(by)), key="fv_cov_bars",
+        st.echarts_chart(FC.coverage_bars(by, FLAGS), height=FC.league_height(len(by)), key="fv_cov_bars",
                          alt=f"Share of 2026 players inside their range per league; {ok} of {len(by)} in 75 to 85%")
 
     st.subheader("Limits", anchor=False)
@@ -359,7 +399,9 @@ def trust_view() -> None:
         "potential, and anything that happened after June 2025.\n"
         "- **Per-league ranges are reported, not promised.** Overall and per player type the range is honest; "
         "some leagues sit a few points outside 75–85% in any one year.\n"
-        "- The **Estimate a value** page still uses the earlier model (iteration 1, typical error ~46%).")
+        "- The earlier model (iteration 1, typical error ~46%) is described in the project report "
+        "(`report/project_report.pdf`); it is not part of this app.")
 
 
 {"market": market_board, "player": player_view, "trust": trust_view}[view]()
+UI.footer()

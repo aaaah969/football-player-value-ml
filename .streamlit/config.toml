@@ -1,11 +1,21 @@
 # Theme for the Streamlit app (local runs and Streamlit Cloud both read this file from the repo root).
 # Barlow (body) + Barlow Condensed (headings): a sports-scoreboard voice that stays readable at small sizes.
-# Pitch green is the interface accent only; data colors carry their own meaning on each page.
-# Chart palettes are the dataviz skill's validated categorical order (light and dark steps).
+# Purple (#A855F7) is the interface accent only; data colors carry their own meaning on each page.
+# Chart colors are re-stepped for the black page and validated on the #111111 card surface (app/fv_charts.py).
+# The fonts are served from app/static/fonts/ (SIL Open Font License, see the OFL files there), so the app needs no
+# internet: no Google Fonts request at run time.
+
+[browser]
+# no usage statistics: the app makes no outside connections
+gatherUsageStats = false
+
+[server]
+enableStaticServing = true
 
 [theme]
-font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
-headingFont = "'Barlow Condensed':https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
+base = "dark"
+font = "'Twemoji Country Flags', Barlow, sans-serif"
+headingFont = "'Twemoji Country Flags', 'Barlow Condensed', Barlow, sans-serif"
 baseFontSize = 15
 headingFontSizes = ["40px", "26px", "20px", "17px", "15px", "13px"]
 headingFontWeights = [700, 600, 600, 600, 600, 600]
@@ -15,29 +25,111 @@ baseRadius = "0.6rem"
 linkUnderline = false
 paddingTop = "1.5rem"
 paddingBottom = "3rem"
-
-[theme.light]
-primaryColor = "#0b6e4f"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f3f5f4"
-textColor = "#191919"
-linkColor = "#0b6e4f"
-borderColor = "#e3e6e4"
-blueColor = "#1b64be"
-redColor = "#c93233"
-grayColor = "#666666"
-chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-dataframeHeaderBackgroundColor = "#f7f8f7"
-
-[theme.dark]
-primaryColor = "#14855f"
-backgroundColor = "#191919"
-secondaryBackgroundColor = "#232524"
-textColor = "#efefef"
-linkColor = "#4cc79a"
-borderColor = "#353836"
-blueColor = "#519ced"
+# Modern Analytics design: pure black page, charcoal cards, neon purple and violet accents, white and soft-gray text.
+# One dark theme for everyone (the light theme was removed with the redesign).
+# validated on #111111 (dataviz validator, dark mode): blue/red verdicts, violet model, yellow hypothetical
+primaryColor = "#A855F7"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#111111"
+textColor = "#F5F5F7"
+linkColor = "#C084FC"
+borderColor = "#262626"
+showWidgetBorder = true
+blueColor = "#338ced"
 redColor = "#eb6263"
-grayColor = "#9c9c9c"
-chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
-dataframeHeaderBackgroundColor = "#202221"
+grayColor = "#A1A1AA"
+violetColor = "#A855F7"
+chartCategoricalColors = ["#A855F7", "#338ced", "#d28e05", "#eb6263", "#00a888", "#e24d8b", "#0aac23", "#e76624"]
+dataframeHeaderBackgroundColor = "#161616"
+codeBackgroundColor = "#161616"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-400-latin-ext.woff2"
+weight = 400
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-400-latin.woff2"
+weight = 400
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-500-latin-ext.woff2"
+weight = 500
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-500-latin.woff2"
+weight = 500
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-600-latin-ext.woff2"
+weight = 600
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-600-latin.woff2"
+weight = 600
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-700-latin-ext.woff2"
+weight = 700
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/Barlow-700-latin.woff2"
+weight = 700
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-500-latin-ext.woff2"
+weight = 500
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-500-latin.woff2"
+weight = 500
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-600-latin-ext.woff2"
+weight = 600
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-600-latin.woff2"
+weight = 600
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-700-latin-ext.woff2"
+weight = 700
+unicodeRange = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+
+[[theme.fontFaces]]
+family = "Barlow Condensed"
+url = "app/static/fonts/BarlowCondensed-700-latin.woff2"
+weight = 700
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+# Country flag emoji only (unicodeRange), so flags show on Windows too. Code MIT, art Twemoji CC BY 4.0:
+# see app/static/fonts/LICENSE-TwemojiCountryFlags.md
+family = "Twemoji Country Flags"
+url = "app/static/fonts/TwemojiCountryFlags.woff2"
+unicodeRange = "U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F"

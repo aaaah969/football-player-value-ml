@@ -8,6 +8,7 @@ numpy==2.4.6
 scikit-learn==1.9.1
 scipy==1.17.1
 joblib==1.6.0
+lightgbm==4.7.0   # Value predictor page; needs the system library in packages.txt on Streamlit Cloud
 shap==0.51.0
 matplotlib==3.11.2
 plotly==7.2.0

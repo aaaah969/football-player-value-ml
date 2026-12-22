@@ -543,7 +543,8 @@ def build_html() -> str:
               "An existing player: estimate, 80% range, the real value and the SHAP reasons. What-if players can be typed in.")]
     figs = "".join(f'<figure class="shot"><img src="{img(ROOT / "report/screenshots" / f, quality=88)}"><figcaption><b>{html.escape(t)}.</b> {html.escape(c)}</figcaption></figure>'
                    for f, t, c in shots)
-    parts.append(("The app", "Screenshots of both pages (local run of the committed app, 6 December 2026). "
+    parts.append(("The app", "Screenshots of the first two pages in their earlier design (6 December 2026). Since 22 December the app has four "
+                  "pages and a dark design: Fair value check, Value predictor, Data explorer and Estimate a value. "
                   "Live: https://football-player-value-ml.streamlit.app", [("Screenshots", figs)]))
 
     # ---- Part 5: documents

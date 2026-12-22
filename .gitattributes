@@ -6,3 +6,8 @@
 *.pdf binary
 *.pptx binary
 *.joblib binary
+*.webp binary
+*.jpeg binary
+*.woff2 binary
+# LightGBM reads each tree by its byte length, so its model files must stay byte-for-byte as committed.
+models/*.txt -text

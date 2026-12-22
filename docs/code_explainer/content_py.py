@@ -248,8 +248,10 @@ PY["app/streamlit_app.py"] = [
     ("from pathlib import Path", "**Imports** and the folder that holds the page files."),
     ("st.set_page_config(", "Page settings shared by every page: ⚽ icon and wide layout (use the full screen width)."),
     ("page = st.navigation(", """
-**Navigation:** a bar at the top with two pages.
+**Navigation:** a bar at the top with four pages.
 - **Estimate a value** (`estimate.py`, address `/estimate`): the Task 3 model explained below.
+- **Value predictor** (`value_predictor.py`): runs the saved iteration-3 model on changed or typed-in inputs.
+- **Data explorer** (`data_explorer.py`): the shape of the 2022–2025 data.
 - **Fair value check** (`fair_value_check.py`, the default page the app opens on): the later iteration-3 model's 2026 results, read from precomputed tables (`models/fv_*`), so this page trains and scores nothing.
 `page.run()` runs the chosen page's script."""),
 ]
@@ -272,7 +274,7 @@ Loads the artifacts once and takes short names from the schema: `NUM` (number li
 - Sorts features by push size; shows the top 10 and adds one bar for "N other features" (their sum).
 - Bars: green = raises value, red = lowers it; the label shows the multiplier (×1.52).
 - Reversed lists (`[::-1]`) put the biggest bar at the top. A vertical line marks 0. The x-axis gets 25% padding so labels fit.
-- Transparent backgrounds so the chart fits light and dark themes."""),
+- Transparent background so the chart sits on the dark page."""),
     ("def _show(v, f):", """
 `_show()`: formats a feature value for the chart label: "unknown" for missing, whole numbers without decimals, small numbers with 2 decimals, league codes as league names."""),
     ("def show_result(", """
@@ -287,7 +289,7 @@ Loads the artifacts once and takes short names from the schema: `NUM` (number li
 - `load_into_form()`: copies a real player's inputs into the form and switches to "What-if player"."""),
     ("^ensure_defaults()", "Called once at the top of every run, so the form always has values."),
     ("------- page", """
-**Page header**: title, one-line description with the reference date, and the two tabs: "Estimate a value" and "How the model works"."""),
+**Page header**: the shared dark design (`ui_theme.py`), title, a note that this is the first model, one-line description with the reference date, and the two tabs: "Estimate a value" and "How the model works"."""),
     ("with tab_value:", """
 **Tab 1, mode "Existing player"**:
 - A radio button chooses the mode (stored in `session_state["mode"]`).

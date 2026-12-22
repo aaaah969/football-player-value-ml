@@ -1,7 +1,7 @@
 # Team briefing – Project B: Football Player Market Value (ML)
 
 > **One file that explains the whole project to a teammate:** what we built, how, what went wrong, what made the model better, where we are now and what the examiners may ask.
-> **Last updated:** 2026-12-07 · **Updated by:** _(name)_ · **Version:** 3.2 (all four course notebooks restructured in the reference style; iteration 3 live in the app as "Fair value check"; team handbook PDF)
+> **Last updated:** 2026-12-22 · **Updated by:** _(name)_ · **Version:** 3.3 (four-page app with the new design; all four course notebooks restructured in the reference style; iteration 3 live in the app as "Fair value check"; team handbook PDF)
 >
 > **Prefer one file?** [`docs/TEAM_HANDBOOK.pdf`](TEAM_HANDBOOK.pdf) contains this briefing plus definitions, every figure, app screenshots and all the code.
 
@@ -38,7 +38,7 @@ Rule: **never delete old rows.** If something was wrong, add a new row that corr
 We predict a football player's **market value in euros** (a **regression** task) from public Transfermarkt data: profile (age, position, height, foot, nationality), league, contract, international caps, and the last 12 months of matches (games, minutes, goals, assists, cards). The model also gives an **80% value range** ("between €X and €Y") and a **SHAP explanation** ("league pushed the price up ×1.8, age pushed it down …"). It is live as a **Streamlit app** with two pages: **Fair value check** (the opening page: the upgraded iteration-3 model's fair value and 80% range for all 19,364 players valued in 2026, next to Transfermarkt's number) and **Estimate a value** (the graded iteration-1 model for any existing or invented player). Users: scouts, club recruitment staff, agents, analysts.
 
 - Repo: https://github.com/aaaah969/football-player-value-ml (public)
-- Live app: https://football-player-value-ml.streamlit.app (opens on Fair value check; `/estimate` = Estimate a value; every push to `main` redeploys it)
+- Live app: https://football-player-value-ml.streamlit.app (four pages: Fair value check opens first, then `/value_predictor`, `/data_explorer` and `/estimate`; every push to `main` redeploys it)
 - Data: Kaggle `davidcariboo/player-scores` (= `dcaribou/transfermarkt-datasets`), snapshot to 2026-06-12
 - Base project we started from: `Anubhav1989/football-player-market-value-prediction` (MIT licence, credited)
 
@@ -52,7 +52,7 @@ The full ranked file guide is in **`START_HERE.md`**. The most important parts:
 |---|---|
 | The 4 course notebooks (the graded work) | `notebooks/task1_…` → `task4_…` |
 | Same pipeline as Python modules (re-runnable) | `src/` (`config`, `data`, `features`, `train`, `evaluate`) + `scripts/run_all.py` |
-| The app | `app/streamlit_app.py` (navigation) → `app/app_pages/fair_value_check.py` (opening page) + `app/app_pages/estimate.py`; tested logic in `app/fair_value.py`, `app/fv_charts.py`, `app/predictor.py` |
+| The app | `app/streamlit_app.py` (navigation) → `app/app_pages/fair_value_check.py` (opening page) + `value_predictor.py` + `data_explorer.py` + `estimate.py`; tested logic in `src/predictor.py`, `src/feature_inputs.py`, `app/eda_view.py`, `app/fair_value.py`, `app/fv_charts.py`, `app/predictor.py` |
 | App data for Fair value check | `models/fv_*` (made once by `scripts/build_fair_value_data.py` from the saved 2026 predictions) |
 | **Everything in one PDF** | `docs/TEAM_HANDBOOK.pdf` (rebuild: `python docs/team_handbook/build_handbook.py`) |
 | Index of all docs | `docs/README.md` |
@@ -92,6 +92,7 @@ We followed a strict **16-step ML pipeline** with **4 approval gates (A–D)**. 
 | 2026-12-06 | Opening page | Users saw "no difference" because the app still opened on the old page. **Fair value check** became the opening page (`0156fa5`); Estimate a value moved to `/estimate`. |
 | 2026-12-06 | Docs + handbook | Docs tidied (`docs/history/`, `docs/README.md`), app screenshots added to the report, all Markdown files updated, `docs/TEAM_HANDBOOK.pdf` built. |
 | 2026-12-22 | True vs predicted table | Report section 5.6 added from the frozen 2026 predictions (nothing re-scored): **89.8%** of players land in their true value group (always guessing "under €1M": 63.0%). Weakest for €50M or more: 85 of 129. |
+| 2026-12-22 | New app version | Merged the teammate's work from `football-value-discussion` into this app: dark design, player photos and flags, **Value predictor** and **Data explorer** pages. Estimate a value kept as the fourth page. No model retrained, no test re-scored; tests 48 → 133. |
 
 ---
 
@@ -279,7 +280,7 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 | **Iteration 3 (honest temporal test)** | **Done.** Gates A–C approved, Gate D wrap-up 2026-12-06. LightGBM trained on 2022–2025, **2026 tested once: median error 25.2%, R² 0.876, range 78.7%** (copy last year 33.3%). Record: `ml_pipeline/iteration3/PIPELINE.md`; report §13. |
 | Iteration 3 success goals (on the 2026 test) | median error ≤ 30% **met**, R² ≥ 0.85 **met**, clearly better than copy-last-year **met**, 80% range 75–85% overall and per player type **met** (goal changed from "every league" before the test, E13) |
 | Iteration-3 code and results | **Merged into `main`** (2026-12-06, `665ba12`) with the user's OK; CI passed. Large tables `data/processed/it3_*.pkl` stay local (not in git) |
-| Live app | **Two pages.** Opens on **Fair value check** (iteration 3, saved 2026 predictions); **Estimate a value** (iteration 1) at `/estimate`. Typed-in / what-if estimates still use iteration 1: moving them to iteration 3 needs value and match history as inputs (optional next step). |
+| Live app | **Four pages.** Opens on **Fair value check** (iteration 3, saved 2026 predictions); **Value predictor** (the saved iteration-3 model on changed or new inputs); **Data explorer** (2022–2025 data); **Estimate a value** (iteration 1) at `/estimate`. |
 | Team handbook | `docs/TEAM_HANDBOOK.pdf` – everything in one file; rebuild after doc changes |
 | Task 3 notebook | Restructured into 13 sections (2026-12-07); same models, settings and results, verified by a full re-run |
 | Tasks 1, 2, 4 notebooks | Restructured in the same style (2026-12-07): setup, task-sheet sections kept (§01–03 / §01–04 / §01–02), an interpretation after every result, labelled figures in `notebooks/outputs/`, conclusion and checklist. Same numbers; the files the later tasks and the app use are verified, not rewritten; all four ran in order |
@@ -372,9 +373,9 @@ Found by 5-fold CV on the training data (`docs/history/UPGRADE_PLAN.md`):
 **About the app**
 
 30a. *What does the Fair value check page show?* For every player valued in 2026: Transfermarkt's value, the model's fair value, the 80% range and a verdict (below / within / above range), plus the reasons (SHAP) and the value history.
-30b. *Does the app re-run the test?* No. It reads predictions saved once from the single 2026 test; the build script proves the reloaded model reproduces them (tolerance 1e-6). `test_touches` stays 1.
+30b. *Does the app re-run the test?* No. Fair value check reads predictions saved once from the single 2026 test. Value predictor runs the saved model on inputs you change or type in, but no page computes a score, so `test_touches` stays 1. A test checks that the reloaded model reproduces the saved predictions.
 30c. *Is a player "below range" a bargain?* Not necessarily: a gap is a question, not an answer. Transfermarkt knows things the data lacks (injuries, contract, potential, news after June 2025). By design about 2 in 10 players sit outside their 80% range.
-30d. *Why two pages with two models?* The iteration-3 model needs value and match history as inputs, which a typed-in "what-if" player does not have. So typed-in estimates still use iteration 1, and the 2026 players use iteration 3.
+30d. *Why does the app have two models?* Estimate a value is the course's first model (iteration 1, typical error 46%): it needs no past values. The other pages use the stronger iteration-3 model (typical error 25%), which reads value and match history; Value predictor asks for that history or treats it as missing, with a wider range.
 
 **About engineering**
 

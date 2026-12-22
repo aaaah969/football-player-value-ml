@@ -46,6 +46,8 @@ Clubs spend billions on transfers, and scouts need a quick, **explainable** esti
 | 🔍 | SHAP: global importance, local waterfalls, bias by league and nationality | ✅ Task 4 notebook |
 | 🖥️ | Streamlit app, page **Estimate a value**: input validation, ranges and SHAP explanations | ✅ [live](https://football-player-value-ml.streamlit.app/estimate) |
 | ⚖️ | Page **Fair value check** (opening page): every 2026 Transfermarkt value vs the iteration-3 fair value, 80% range, verdict, reasons, value history | ✅ [live](https://football-player-value-ml.streamlit.app) |
+| 🎛️ | Page **Value predictor**: what-if changes to a 2026 player, or a form for a new player, answered by the saved iteration-3 model with its 80% range and reasons (hypothetical estimates, not market values) | ✅ [live](https://football-player-value-ml.streamlit.app/value_predictor) |
+| 🔭 | Page **Data explorer**: skewness and transformations, pairplot, PCA and player groups (2022–2025 data only) + offline report `report/eda_report.html` | ✅ [live](https://football-player-value-ml.streamlit.app/data_explorer) |
 | 🚀 | Upgrade: value history, club strength, multi-year form; yearly snapshots 2022–2026; LightGBM; tested once on 2026 | ✅ `ml_pipeline/iteration3/` |
 | 🧪 | Environment smoke test + CI on every push | ✅ done |
 
@@ -75,21 +77,22 @@ football-player-value-ml/
 ├── README.md               # this page
 ├── report/REPORT.md        # final course report (+ screenshots/)
 ├── notebooks/              # task1–task4 course notebooks (our work)
-├── src/                    # config, data, features, train, evaluate (the notebooks as modules)
-├── app/                    # Streamlit app: streamlit_app.py (navigation), app_pages/ (Estimate a value, Fair value check),
-│                           #   predictor.py, fair_value.py, fv_charts.py (tested logic)
+├── src/                    # config, data, features, train, evaluate (the notebooks as modules);
+│                           #   predictor, feature_inputs (iteration-3 model for the Value predictor page)
+├── app/                    # Streamlit app: streamlit_app.py (navigation), app_pages/ (Fair value check, Value predictor,
+│                           #   Data explorer, Estimate a value), tested logic, ui_theme.py, assets/players/ (photos + credits)
 ├── models/                 # trained pipeline, model card, interval card, SHAP/bias tables, app schema
 ├── ml_pipeline/            # PIPELINE.md (iteration 1: gates, figures, final test log), guard.py, figures/,
 │                           #   iteration2/ and iteration3/ (upgrade: scripts, figures, PIPELINE.md each)
 ├── data/                   # players.csv + processed/ (Task 1–2 outputs) · large tables are git-ignored
 ├── scripts/                # run_all.py (rebuild everything), smoke_test.py, build_app_schema.py, feature_ablation.py,
 │                           #   upgrade_experiments.py, build_fair_value_data.py (app data for Fair value check)
-├── tests/                  # pytest (48): src/ reproduces the notebooks, app logic, fair-value tables, v2/v3 features
+├── tests/                  # pytest (133): src/ reproduces the notebooks, app logic, predictor, EDA numbers, photos, test-set lock
 ├── docs/                   # TEAM_HANDBOOK.pdf, TEAM_BRIEFING.md, MODEL_CARD.md, CODE_EXPLAINED.html (+ builders),
 │                           #   history/ (PROJECT_PLAN, BASELINE_RUN, UPGRADE_PLAN) · index: docs/README.md
 ├── original_project/       # the project we built on, kept for credit and comparison (not used by our pipeline)
 ├── WHAT_WE_CHANGED.md      # every change we made vs the original
-└── requirements*.txt       # short list · exact lock file (CI) · app/requirements.txt for Streamlit Cloud
+└── requirements*.txt       # short list · exact lock file (CI) · app/requirements.txt + packages.txt for Streamlit Cloud
 ```
 
 > **Note on `original_project/models/best_model.joblib`:** this model was trained by the original author. We do not load it. Pickle files can execute code, and version mismatches break loading, so we retrain with our own pinned environment.
@@ -108,7 +111,7 @@ On macOS/Linux use `python3.11 -m venv .venv && source .venv/bin/activate`.
 Rebuild everything, run the tests, start the app:
 ```powershell
 .\.venv\Scripts\python.exe scripts\run_all.py        # raw CSVs -> features -> split check -> CV -> frozen test result (~2 min)
-.\.venv\Scripts\python.exe -m pytest tests -q         # 48 tests
+.\.venv\Scripts\python.exe -m pytest tests -q         # 133 tests
 .\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
 ```
 `run_all.py` needs `data/appearances.csv` (see below). The test set is never scored a second time:
@@ -183,4 +186,4 @@ This project builds on **[football-player-market-value-prediction](https://githu
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE). The original copyright notice is retained as the license requires. Data is CC0 and is credited above.
+Released under the [MIT License](LICENSE). The original copyright notice is retained as the license requires. Data is CC0 and is credited above. **Not covered by the MIT License:** the player photos (Wikimedia Commons, each under its own free licence, listed in [`app/assets/players/attribution.csv`](app/assets/players/attribution.csv)) and the fonts in `app/static/fonts/` (licence files next to them).

@@ -162,10 +162,13 @@ FILE_PURPOSE = {
     "src/train.py": "Task 3: cross-validation of every model on train, tuning, save the winner.",
     "src/evaluate.py": "The only reader of the test set; shows the single frozen result.",
     "app/predictor.py": "All app logic: load, validate, build features, predict, explain.",
-    "app/streamlit_app.py": "Entry point: navigation between the two pages.",
+    "app/streamlit_app.py": "Entry point: navigation between the four pages.",
     "app/app_pages/estimate.py": "Page Estimate a value: estimate tab and how-the-model-works tab.",
     "app/app_pages/fair_value_check.py": "Page Fair value check (iteration 3; not covered line by line here): logic in "
                                          "<code>app/fair_value.py</code> and <code>app/fv_charts.py</code>, 17 tests.",
+    "app/app_pages/value_predictor.py": "Page Value predictor (iteration 3; not covered line by line here): logic in "
+                                        "<code>src/predictor.py</code> and <code>src/feature_inputs.py</code>.",
+    "app/app_pages/data_explorer.py": "Page Data explorer (not covered line by line here): logic in <code>app/eda_view.py</code>.",
     "scripts/run_all.py": "Rebuild everything from the raw CSVs and prove it matches.",
     "scripts/build_app_schema.py": "Make the app's input limits and options from the training split.",
     "scripts/feature_ablation.py": "Report §5: profile vs + match counts vs all 26 features.",

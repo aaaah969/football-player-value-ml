@@ -6,11 +6,11 @@ Streamlit app.
 
 | | |
 |---|---|
-| Live app | https://football-player-value-ml.streamlit.app (opens on **Fair value check**; **Estimate a value** at `/estimate`) |
+| Live app | https://football-player-value-ml.streamlit.app (four pages: **Fair value check** opens first, **Value predictor**, **Data explorer**, **Estimate a value** at `/estimate`) |
 | Repository | https://github.com/aaaah969/football-player-value-ml (public, MIT licence) |
 | Data | Transfermarkt via Kaggle `davidcariboo/player-scores` (CC0), snapshot up to 2026-06-12 |
 | Base project | `Anubhav1989/football-player-market-value-prediction` (MIT), credited; its files are in `original_project/` |
-| State on 2026-12-06 | complete and live; both models in the app; all pipeline gates approved; each test set scored once |
+| State on 2026-12-22 | complete and live; both models in the app; all pipeline gates approved; each test set scored once |
 
 ## The two models in one table
 
@@ -24,7 +24,7 @@ Streamlit app.
 | Model | HistGradientBoosting (scikit-learn), tuned | LightGBM (absolute-error loss, 1,000 trees, 127 leaves) |
 | Test result (once) | **R² 0.733**, median error **46.4%**, MAE €1.37M | **R² 0.876**, median error **25.2%** (copy last year's value: 33.3%, R² 0.737) |
 | 80% range | conformal: prediction ÷/× 2.76; 80.0% out-of-fold | per player type × league; **78.7%** on the 2026 test |
-| In the app | page **Estimate a value** (any existing or invented player) | page **Fair value check** (all 2026 players, saved predictions) |
+| In the app | page **Estimate a value** (any existing or invented player) | pages **Fair value check** (all 2026 players, saved predictions) and **Value predictor** (what-if and new players) |
 
 ## Definitions and dimensions
 

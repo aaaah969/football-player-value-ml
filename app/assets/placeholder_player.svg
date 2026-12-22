@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="No photo available">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#7C3AED" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#111111" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="240" rx="14" fill="#111111"/>
+  <rect width="200" height="240" rx="14" fill="url(#halo)"/>
+  <circle cx="100" cy="92" r="42" fill="#2a2a31"/>
+  <path d="M30 222c4-46 34-72 70-72s66 26 70 72z" fill="#2a2a31"/>
+  <text x="100" y="232" font-family="Barlow, Arial, sans-serif" font-size="13" fill="#A1A1AA" text-anchor="middle">No photo</text>
+</svg>
