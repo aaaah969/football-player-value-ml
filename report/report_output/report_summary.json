@@ -42,6 +42,7 @@
     "r2_log": 0.8757,
     "copy_last_year_median_ape_pct": 33.33,
     "range_coverage_pct": 78.74,
+    "same_value_group_pct": 89.83,
     "leagues_in_75_85": "16 of 33"
   },
   "checks": {

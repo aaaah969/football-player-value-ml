@@ -404,6 +404,9 @@ REPORT_FIGURES = [   # notes match the report's text and outputs
      "players; 16 are inside the 75–85% goal band (green), the rest range from about 60% to 89%."),
     ("5_4_model_comparison.png", "Report 5.4: median % error and R² on each test set: iteration 1 46.4% / 0.733, copy last "
      "year's value 33.3% / 0.737, iteration 3 25.2% / 0.876 (different players and questions, from frozen predictions)."),
+    ("5_6_true_vs_predicted_table.png", "Report 5.6: true vs predicted value group for the 19,364 players of the 2026 test, "
+     "from frozen predictions: 89.8% on the diagonal (always guessing 'under €1M' gives 63.0%); weakest for €50M or more, "
+     "85 of 129."),
 ]
 NOTEBOOKS = ["notebooks/task1_data_cleaning_eda.ipynb", "notebooks/task2_features_preprocessing.ipynb",
              "notebooks/task3_model_comparison.ipynb", "notebooks/task4_reliability_explainability.ipynb"]

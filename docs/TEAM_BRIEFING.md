@@ -91,6 +91,7 @@ We followed a strict **16-step ML pipeline** with **4 approval gates (A–D)**. 
 | 2026-12-06 | **Merged and live** | With the user's OK, `iteration-3-temporal-test` was fast-forwarded into `main` (`665ba12`); CI passed; the live app shows both pages. |
 | 2026-12-06 | Opening page | Users saw "no difference" because the app still opened on the old page. **Fair value check** became the opening page (`0156fa5`); Estimate a value moved to `/estimate`. |
 | 2026-12-06 | Docs + handbook | Docs tidied (`docs/history/`, `docs/README.md`), app screenshots added to the report, all Markdown files updated, `docs/TEAM_HANDBOOK.pdf` built. |
+| 2026-12-22 | True vs predicted table | Report section 5.6 added from the frozen 2026 predictions (nothing re-scored): **89.8%** of players land in their true value group (always guessing "under €1M": 63.0%). Weakest for €50M or more: 85 of 129. |
 
 ---
 
